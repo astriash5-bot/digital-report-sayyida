@@ -22,7 +22,7 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidd
 .topbar{display:flex;align-items:center;gap:10px;min-width:0;margin:2px 2px 18px}
 .brand-mark{width:43px;height:43px;flex:0 0 43px;border-radius:0;background:transparent;display:grid;place-items:center;color:#17365d;box-shadow:none}
 .brand-mark svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
-.identity{min-width:0;flex:1}.identity-name{font-weight:850;letter-spacing:-.45px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#171a35;font-size:18px}
+.identity{min-width:0;flex:1}.identity-name{font-weight:850;letter-spacing:-.45px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:clip;color:#171a35;font-size:18px;min-width:0}
 .identity-sub{font-size:11px;color:#7c8299;margin-top:4px}
 .top-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .date-chip{height:39px;border:1px solid #d8e3ee;border-radius:22px;padding:0 11px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.64);font-size:12px;font-weight:750;color:#3b3d70;white-space:nowrap}
@@ -38,7 +38,7 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidd
 .hero-value{font-size:clamp(27px,7.3vw,39px);font-weight:900;letter-spacing:-1.2px;line-height:1.2;margin:14px 0 12px;overflow-wrap:anywhere;position:relative;z-index:1}
 .trend-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;position:relative;z-index:2}
 .trend-pill{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:7px 11px;background:#e8fff3;color:#087a43;font-weight:850}
-.trend-pill.down{background:#fff0f0;color:#bd3445}.trend-pill.neutral{background:rgba(255,255,255,.18);color:#fff}.trend-note{color:rgba(255,255,255,.9)}
+.trend-pill.down{background:#fff0f0;color:#bd3445}.trend-pill.neutral{background:rgba(255,255,255,.18);color:#fff}.trend-note{color:rgba(255,255,255,.9);font-size:8px;line-height:1.25}
 .hero-decoration{position:absolute;right:0;bottom:0;width:46%;height:75%;opacity:.25;z-index:-1;fill:none;stroke:#f3d98b;stroke-width:2.2}
 .hero-corner-pattern{display:none}
 .hero-chart-icon{display:none}
@@ -47,12 +47,12 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidd
 .section-heading{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:850;letter-spacing:-.45px;margin:0 2px 15px}
 .section-heading svg{width:23px;height:23px;color:#244a75;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 .summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.summary-tile{min-width:0;height:112px;border-radius:19px;padding:13px 10px 8px;display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;column-gap:7px;row-gap:10px;align-content:start;align-items:center}.summary-tile.cash{background:linear-gradient(145deg,#e3f8ed,#e9fbf3)}.summary-tile.balance{background:linear-gradient(145deg,#e3f1ff,#e9f5ff)}.summary-tile.count{background:linear-gradient(145deg,#fff0df,#fff6e9)}
-.tile-icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.68);margin:0;grid-column:1;grid-row:1}
-.tile-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.summary-tile{min-width:0;height:112px;border-radius:19px;padding:13px 10px 8px;display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto auto;column-gap:7px;row-gap:10px;align-content:start;align-items:center}.summary-tile.cash{background:linear-gradient(145deg,#e3f8ed,#e9fbf3)}.summary-tile.balance{background:linear-gradient(145deg,#e3f1ff,#e9f5ff)}.summary-tile.count{background:linear-gradient(145deg,#fff0df,#fff6e9)}
+.tile-icon{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.68);margin:0;grid-column:1;grid-row:1}
+.tile-icon svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cash .tile-icon{color:#168b52;background:#d0f7df}.balance .tile-icon{color:#247bd2;background:#d4eaff}.count .tile-icon{color:#9b3b54;background:#ffe4cd}
-.tile-label{font-size:12px;font-weight:750;color:#273b54;margin:0;grid-column:2;grid-row:1}.tile-value{font-size:clamp(12px,3.2vw,16px);font-weight:900;line-height:1.3;overflow-wrap:anywhere;letter-spacing:-.25px;grid-column:1 / -1;grid-row:2}.tile-hint{display:none}
-.chart-card{padding-bottom:17px}.chart-subtitle{font-size:11px;color:#858aa0;margin:-8px 2px 14px}
+.tile-label{font-size:12px;font-weight:750;color:#273b54;margin:0;grid-column:2;grid-row:1}.tile-value{font-size:clamp(12px,3.2vw,16px);font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;letter-spacing:-.25px;grid-column:1 / -1;grid-row:2;min-width:0}.tile-hint{display:none}
+.chart-card{padding-bottom:17px}.chart-subtitle{font-size:8px;line-height:1.3;color:#858aa0;margin:-8px 2px 14px}
 .chart-wrap{height:185px;display:flex;gap:8px;align-items:stretch;padding:3px 3px 0}
 .axis-labels{display:flex;flex-direction:column;justify-content:space-between;color:#858aa0;font-size:10px;padding:0 0 22px;white-space:nowrap}
 .chart-plot{position:relative;flex:1;display:flex;align-items:stretch;justify-content:space-around;gap:10px;padding:0 4px 22px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 43px,#e9eaf2 44px,#e9eaf2 45px)}
@@ -285,12 +285,30 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidd
     return prefix.replace(/[._-]+/g, " ").replace(/\b\w/g, char => char.toUpperCase());
   }
 
+  function fitTextToBox(element, maximum, minimum = 8) {
+    if (!element) return;
+    element.style.fontSize = maximum + "px";
+    // Ukur ulang setelah layout agar teks selalu satu baris dan tidak terpotong.
+    let size = maximum;
+    while (element.scrollWidth > element.clientWidth + 1 && size > minimum) {
+      size = Math.max(minimum, size - 0.25);
+      element.style.fontSize = size + "px";
+    }
+  }
+
+  function fitDashboardText() {
+    const name = $("headerDisplayName");
+    if (name) fitTextToBox(name, window.innerWidth <= 390 ? 16 : 18, 8);
+    ["cashValue", "balanceValue", "transactionCount"].forEach(id => {
+      const element = $(id);
+      if (element) fitTextToBox(element, window.innerWidth <= 390 ? 14 : 16, 8);
+    });
+  }
+
   function setNameFont(name) {
     const safeName = (name || "Pengguna").trim() || "Pengguna";
-    const length = safeName.length;
-    const size = Math.max(11, Math.min(18, 18 - Math.max(0, length - 12) * 0.34));
-    $("headerDisplayName").style.fontSize = size + "px";
     $("headerDisplayName").textContent = safeName;
+    requestAnimationFrame(fitDashboardText);
   }
 
   function avatarStorageKey() {
@@ -360,6 +378,7 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidd
     $("transactionCount").textContent = hasData && Number.isFinite(Number(data.totalTransactions))
       ? Number(data.totalTransactions).toLocaleString("id-ID") + " transaksi"
       : "Belum ada data";
+    requestAnimationFrame(fitDashboardText);
 
     const pill = $("trendPill");
     const note = $("trendNote");
@@ -517,6 +536,7 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidd
     $("avatarFile").addEventListener("change", event => saveAvatar(event.target.files?.[0]));
     $("savePasswordButton").addEventListener("click", updatePassword);
     $("logoutButton").addEventListener("click", logout);
+    window.addEventListener("resize", () => requestAnimationFrame(fitDashboardText));
 
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") $("profileModal").classList.add("hidden");
@@ -561,6 +581,7 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidd
 
       bindEvents();
       showApp();
+      requestAnimationFrame(fitDashboardText);
       await loadDashboardData();
 
       supabaseClient.auth.onAuthStateChange((event, session) => {
