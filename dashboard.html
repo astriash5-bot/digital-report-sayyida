@@ -107,6 +107,65 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidd
     max-width:none;
   }
 }
+    /* NAVBAR KHUSUS DESKTOP */
+@media(min-width:900px){
+
+  .bottom-nav{
+    height:88px;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    align-items:center;
+    padding:8px 5%;
+  }
+
+  .nav-item{
+    position:relative;
+    height:58px;
+    flex-direction:row;
+    justify-content:center;
+    align-items:center;
+    gap:11px;
+    font-size:15px;
+  }
+
+  .nav-item svg{
+    width:26px;
+    height:26px;
+  }
+
+  .nav-item.active:before{
+    width:125px;
+    height:58px;
+    border-radius:18px;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+  }
+
+  .bottom-nav > .nav-item:nth-child(1)::after,
+  .bottom-nav > .nav-item:nth-child(2)::after,
+  .bottom-nav > .nav-item:nth-child(4)::after{
+    content:"";
+    position:absolute;
+    right:0;
+    top:50%;
+    transform:translateY(-50%);
+    height:28px;
+    border-right:1px solid #dce6f0;
+  }
+
+  .nav-add{
+    height:80px;
+    margin-top:0;
+    align-self:center;
+    justify-content:center;
+  }
+
+  .nav-add-button{
+    width:70px;
+    height:70px;
+  }
+
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
 
   </style>
