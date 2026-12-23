@@ -1,1 +1,826 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17365D">
+  <title>Digital Report | ATM Mini Sayyida</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --navy: #17365D;
+      --navy-light: #244A75;
+      --blue-soft: #EAF1F8;
+      --blue-border: #D5E0EC;
+      --white: #FFFFFF;
+      --text: #243449;
+      --muted: #718096;
+      --green: #16834A;
+      --red: #D14343;
+      --shadow: 0 12px 35px rgba(23,54,93,.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #F3F6FA;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* AUTHENTICATION */
+
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(circle at top right, #DCE8F5, transparent 45%),
+        #F3F6FA;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--white);
+      border: 1px solid var(--blue-border);
+      border-radius: 20px;
+      padding: 30px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .brand-logo {
+      width: 62px;
+      height: 62px;
+      border-radius: 17px;
+      background: var(--navy);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 27px;
+      font-weight: bold;
+      margin: 0 auto 13px;
+    }
+
+    .brand h1 {
+      color: var(--navy);
+      font-size: 23px;
+      margin-bottom: 7px;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .auth-heading {
+      margin-bottom: 22px;
+    }
+
+    .auth-heading h2 {
+      font-size: 21px;
+      color: var(--navy);
+      margin-bottom: 7px;
+    }
+
+    .auth-heading p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .form-group {
+      margin-bottom: 17px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .form-group input {
+      width: 100%;
+      height: 47px;
+      border: 1px solid var(--blue-border);
+      border-radius: 10px;
+      padding: 0 13px;
+      outline: none;
+      background: white;
+      color: var(--text);
+    }
+
+    .form-group input:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(23,54,93,.09);
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 47px;
+      border: none;
+      border-radius: 10px;
+      background: var(--navy);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .primary-btn:hover {
+      background: var(--navy-light);
+    }
+
+    .primary-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .auth-switch {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 21px;
+    }
+
+    .text-btn {
+      border: none;
+      background: none;
+      color: var(--navy);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .forgot-btn {
+      display: block;
+      margin: -5px 0 18px auto;
+      font-size: 12px;
+    }
+
+    .message {
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .message.error {
+      background: #FDECEC;
+      color: var(--red);
+    }
+
+    .message.success {
+      background: #E8F7EE;
+      color: var(--green);
+    }
+
+    /* APP */
+
+    .app-header {
+      background: var(--navy);
+      color: white;
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .app-brand {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .app-brand small {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      opacity: .8;
+      margin-top: 4px;
+    }
+
+    .logout-btn {
+      padding: 9px 14px;
+      border: 1px solid rgba(255,255,255,.5);
+      border-radius: 8px;
+      background: transparent;
+      color: white;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .app-container {
+      max-width: 1100px;
+      margin: 25px auto;
+      padding: 0 18px;
+    }
+
+    .welcome-card {
+      background: white;
+      border: 1px solid var(--blue-border);
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: var(--shadow);
+    }
+
+    .welcome-card h2 {
+      color: var(--navy);
+      margin-bottom: 8px;
+      font-size: 22px;
+    }
+
+    .welcome-card p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .account-status {
+      margin-top: 20px;
+      padding: 14px;
+      background: var(--blue-soft);
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .loading {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      color: var(--navy);
+      font-size: 14px;
+    }
+
+    @media (max-width: 480px) {
+      .auth-card {
+        padding: 25px 19px;
+        border-radius: 16px;
+      }
+
+      .brand h1 {
+        font-size: 21px;
+      }
+
+      .app-header {
+        padding: 14px 16px;
+      }
+
+      .app-container {
+        margin-top: 17px;
+        padding: 0 13px;
+      }
+
+      .welcome-card {
+        padding: 20px;
+      }
+
+      .welcome-card h2 {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LOADING -->
+  <div id="loadingScreen" class="loading">
+    Memeriksa sesi akun...
+  </div>
+
+  <!-- LOGIN / REGISTER -->
+  <main id="authScreen" class="auth-page hidden">
+    <section class="auth-card">
+
+      <div class="brand">
+        <div class="brand-logo">DR</div>
+        <h1>Digital Report</h1>
+        <p>ATM Mini Sayyida</p>
+      </div>
+
+      <div id="loginForm">
+
+        <div class="auth-heading">
+          <h2>Selamat Datang</h2>
+          <p>Login untuk mengakses laporan keuangan Anda.</p>
+        </div>
+
+        <div id="loginMessage" class="message hidden"></div>
+
+        <form id="loginFormElement">
+          <div class="form-group">
+            <label for="loginEmail">Email</label>
+            <input
+              type="email"
+              id="loginEmail"
+              placeholder="Masukkan email"
+              autocomplete="email"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword">Kata Sandi</label>
+            <input
+              type="password"
+              id="loginPassword"
+              placeholder="Masukkan kata sandi"
+              autocomplete="current-password"
+              required
+            >
+          </div>
+
+          <button
+            type="button"
+            class="text-btn forgot-btn"
+            id="forgotPassword"
+          >
+            Lupa kata sandi?
+          </button>
+
+          <button type="submit" class="primary-btn" id="loginButton">
+            Login
+          </button>
+        </form>
+
+        <div class="auth-switch">
+          Belum punya akun?
+          <button class="text-btn" id="showRegister">
+            Daftar sekarang
+          </button>
+        </div>
+      </div>
+
+      <div id="registerForm" class="hidden">
+
+        <div class="auth-heading">
+          <h2>Buat Akun Baru</h2>
+          <p>Daftarkan email dan kata sandi untuk memulai.</p>
+        </div>
+
+        <div id="registerMessage" class="message hidden"></div>
+
+        <form id="registerFormElement">
+          <div class="form-group">
+            <label for="registerEmail">Email</label>
+            <input
+              type="email"
+              id="registerEmail"
+              placeholder="Masukkan email aktif"
+              autocomplete="email"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="registerPassword">Kata Sandi</label>
+            <input
+              type="password"
+              id="registerPassword"
+              placeholder="Minimal 6 karakter"
+              minlength="6"
+              autocomplete="new-password"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Konfirmasi Kata Sandi</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              placeholder="Ulangi kata sandi"
+              minlength="6"
+              autocomplete="new-password"
+              required
+            >
+          </div>
+
+          <button type="submit" class="primary-btn" id="registerButton">
+            Buat Akun
+          </button>
+        </form>
+
+        <div class="auth-switch">
+          Sudah punya akun?
+          <button class="text-btn" id="showLogin">
+            Login
+          </button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- DASHBOARD -->
+  <main id="appScreen" class="hidden">
+
+    <header class="app-header">
+      <div class="app-brand">
+        Digital Report
+        <small>ATM Mini Sayyida</small>
+      </div>
+
+      <button class="logout-btn" id="logoutButton">
+        Logout
+      </button>
+    </header>
+
+    <section class="app-container">
+      <div class="welcome-card">
+        <h2>Dashboard</h2>
+        <p>Selamat datang di Digital Report.</p>
+
+        <div class="account-status">
+          <strong>Status akun:</strong> Terhubung<br>
+          <strong>Email:</strong>
+          <span id="accountEmail"></span><br>
+          <strong>ID pengguna:</strong>
+          <span id="accountId"></span>
+        </div>
+
+        <div class="account-status">
+          Data laporan Anda nantinya akan ditampilkan di sini.
+          Semua data transaksi akan terhubung dengan akun yang
+          sedang login dan dilindungi oleh aturan keamanan database.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ======================================
+    // 1. KONFIGURASI SUPABASE
+    // ======================================
+
+    const SUPABASE_URL = "https://ojhbnkrfftuenuykbcjw.supabase.co";
+const SUPABASE_ANON_KEY = "TEMPELKAN_PUBLISHABLE_KEY_LO_DI_SINI";
+
+    let supabaseClient = null;
+    let currentUser = null;
+
+    const isConfigured =
+      SUPABASE_URL.startsWith("https://") &&
+      !SUPABASE_URL.includes("ISI_SUPABASE") &&
+      !SUPABASE_ANON_KEY.includes("ISI_SUPABASE") &&
+      SUPABASE_ANON_KEY.length > 20;
+
+    const loadingScreen = document.getElementById("loadingScreen");
+    const authScreen = document.getElementById("authScreen");
+    const appScreen = document.getElementById("appScreen");
+
+    // ======================================
+    // 2. TAMPILAN
+    // ======================================
+
+    function showScreen(screen) {
+      loadingScreen.classList.add("hidden");
+      authScreen.classList.add("hidden");
+      appScreen.classList.add("hidden");
+
+      screen.classList.remove("hidden");
+    }
+
+    function showMessage(elementId, message, type) {
+      const element = document.getElementById(elementId);
+
+      element.textContent = message;
+      element.className = "message " + type;
+    }
+
+    function clearMessage(elementId) {
+      const element = document.getElementById(elementId);
+      element.textContent = "";
+      element.className = "message hidden";
+    }
+
+    function setLoading(buttonId, loading, label) {
+      const button = document.getElementById(buttonId);
+
+      button.disabled = loading;
+      button.textContent = loading ? "Memproses..." : label;
+    }
+
+    function showLoginForm() {
+      document.getElementById("loginForm").classList.remove("hidden");
+      document.getElementById("registerForm").classList.add("hidden");
+
+      clearMessage("loginMessage");
+      clearMessage("registerMessage");
+    }
+
+    function showRegisterForm() {
+      document.getElementById("loginForm").classList.add("hidden");
+      document.getElementById("registerForm").classList.remove("hidden");
+
+      clearMessage("loginMessage");
+      clearMessage("registerMessage");
+    }
+
+    // ======================================
+    // 3. MEMBUKA DASHBOARD
+    // ======================================
+
+    function openDashboard(user) {
+      currentUser = user;
+
+      document.getElementById("accountEmail").textContent =
+        user.email || "-";
+
+      document.getElementById("accountId").textContent =
+        user.id;
+
+      showScreen(appScreen);
+    }
+
+    // ======================================
+    // 4. LOGIN
+    // ======================================
+
+    document.getElementById("loginFormElement")
+      .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        clearMessage("loginMessage");
+
+        const email =
+          document.getElementById("loginEmail").value.trim();
+
+        const password =
+          document.getElementById("loginPassword").value;
+
+        setLoading("loginButton", true, "Login");
+
+        try {
+          const { data, error } =
+            await supabaseClient.auth.signInWithPassword({
+              email,
+              password
+            });
+
+          if (error) throw error;
+
+          if (data.user) {
+            openDashboard(data.user);
+          }
+
+        } catch (error) {
+          showMessage(
+            "loginMessage",
+            error.message || "Login gagal.",
+            "error"
+          );
+
+        } finally {
+          setLoading("loginButton", false, "Login");
+        }
+      });
+
+    // ======================================
+    // 5. REGISTER
+    // ======================================
+
+    document.getElementById("registerFormElement")
+      .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        clearMessage("registerMessage");
+
+        const email =
+          document.getElementById("registerEmail").value.trim();
+
+        const password =
+          document.getElementById("registerPassword").value;
+
+        const confirmPassword =
+          document.getElementById("confirmPassword").value;
+
+        if (password !== confirmPassword) {
+          showMessage(
+            "registerMessage",
+            "Konfirmasi kata sandi tidak sama.",
+            "error"
+          );
+          return;
+        }
+
+        setLoading("registerButton", true, "Buat Akun");
+
+        try {
+          const { data, error } =
+            await supabaseClient.auth.signUp({
+              email,
+              password
+            });
+
+          if (error) throw error;
+
+          if (data.session && data.user) {
+            openDashboard(data.user);
+
+          } else {
+            showMessage(
+              "registerMessage",
+              "Pendaftaran berhasil. Silakan periksa email untuk verifikasi, lalu login.",
+              "success"
+            );
+          }
+
+        } catch (error) {
+          showMessage(
+            "registerMessage",
+            error.message || "Pendaftaran gagal.",
+            "error"
+          );
+
+        } finally {
+          setLoading("registerButton", false, "Buat Akun");
+        }
+      });
+
+    // ======================================
+    // 6. LOGOUT
+    // ======================================
+
+    document.getElementById("logoutButton")
+      .addEventListener("click", async function() {
+
+        const confirmed =
+          confirm("Yakin ingin logout dari akun ini?");
+
+        if (!confirmed) return;
+
+        const { error } =
+          await supabaseClient.auth.signOut({
+            scope: "local"
+          });
+
+        if (error) {
+          alert("Logout gagal: " + error.message);
+          return;
+        }
+
+        currentUser = null;
+        showLoginForm();
+        showScreen(authScreen);
+      });
+
+    // ======================================
+    // 7. LUPA PASSWORD
+    // ======================================
+
+    document.getElementById("forgotPassword")
+      .addEventListener("click", async function() {
+
+        const email =
+          document.getElementById("loginEmail").value.trim();
+
+        if (!email) {
+          showMessage(
+            "loginMessage",
+            "Masukkan email terlebih dahulu.",
+            "error"
+          );
+          return;
+        }
+
+        try {
+          const redirectUrl = window.location.origin +
+            window.location.pathname;
+
+          const { error } =
+            await supabaseClient.auth.resetPasswordForEmail(
+              email,
+              { redirectTo: redirectUrl }
+            );
+
+          if (error) throw error;
+
+          showMessage(
+            "loginMessage",
+            "Jika email terdaftar, instruksi pemulihan akan dikirim ke email tersebut.",
+            "success"
+          );
+
+        } catch (error) {
+          showMessage(
+            "loginMessage",
+            error.message,
+            "error"
+          );
+        }
+      });
+
+    // ======================================
+    // 8. NAVIGASI FORM
+    // ======================================
+
+    document.getElementById("showRegister")
+      .addEventListener("click", showRegisterForm);
+
+    document.getElementById("showLogin")
+      .addEventListener("click", showLoginForm);
+
+    // ======================================
+    // 9. PEMERIKSAAN SESI
+    // ======================================
+
+    async function initializeApp() {
+
+      if (!isConfigured) {
+        showLoginForm();
+        showScreen(authScreen);
+
+        showMessage(
+          "loginMessage",
+          "Konfigurasi Supabase belum diisi. Aplikasi belum dapat digunakan untuk login.",
+          "error"
+        );
+
+        return;
+      }
+
+      supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY,
+        {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            storage: window.localStorage
+          }
+        }
+      );
+
+      // Periksa sesi yang sudah tersimpan.
+      const { data, error } =
+        await supabaseClient.auth.getSession();
+
+      if (error) {
+        showLoginForm();
+        showScreen(authScreen);
+        showMessage("loginMessage", error.message, "error");
+        return;
+      }
+
+      if (data.session && data.session.user) {
+        openDashboard(data.session.user);
+      } else {
+        showLoginForm();
+        showScreen(authScreen);
+      }
+
+      // Pantau perubahan status login.
+      supabaseClient.auth.onAuthStateChange(
+        function(event, session) {
+
+          if (event === "SIGNED_OUT") {
+            currentUser = null;
+            showLoginForm();
+            showScreen(authScreen);
+          }
+
+          if (event === "SIGNED_IN" && session?.user) {
+            openDashboard(session.user);
+          }
+        }
+      );
+    }
+
+    // Jalankan aplikasi.
+    initializeApp();
+  </script>
+
+</body>
+</html>
+
