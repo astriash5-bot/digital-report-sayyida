@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f5ff">
+  <title>Dashboard | Digital Report ATM Mini Sayyida</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{
+  --ink:#171a35;--muted:#778198;--purple:#6743d8;--purple2:#8b62ee;
+  --bg:#f3f5ff;--line:#e8eaf4;--green:#13834b;--red:#d44854;
+  --shadow:0 12px 30px rgba(37,47,105,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 8% 12%,#e6e8ff 0,transparent 34%),radial-gradient(ellipse at 95% 48%,#e8eaff 0,transparent 30%),var(--bg);min-height:100vh}
+button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidden{display:none!important}
+.loading-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;gap:11px;color:#17365d;font-weight:650;font-size:14px}
+.loading-spinner{width:20px;height:20px;border:2px solid #d9def1;border-top-color:#6743d8;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.app-shell{width:min(100%,560px);margin:0 auto;padding:17px 16px 125px}
+.topbar{display:flex;align-items:center;gap:10px;min-width:0;margin:2px 2px 18px}
+.brand-mark{width:43px;height:43px;flex:0 0 43px;border-radius:15px;background:linear-gradient(145deg,#5440cf,#8462ef);display:grid;place-items:center;color:#fff;box-shadow:0 7px 16px rgba(103,67,216,.2)}
+.brand-mark svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.identity{min-width:0;flex:1}.identity-name{font-weight:850;letter-spacing:-.45px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#171a35;font-size:18px}
+.identity-sub{font-size:11px;color:#7c8299;margin-top:4px}
+.top-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.date-chip{height:39px;border:1px solid #dedff3;border-radius:22px;padding:0 11px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.64);font-size:12px;font-weight:750;color:#3b3d70;white-space:nowrap}
+.date-chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.profile-trigger{width:40px;height:40px;border:1px solid #dedff3;border-radius:50%;background:rgba(255,255,255,.7);display:grid;place-items:center;overflow:hidden;color:#4d438e;flex:0 0 40px}
+.profile-trigger svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.profile-trigger img,.avatar-large img{width:100%;height:100%;object-fit:cover}
+.hero-card{position:relative;isolation:isolate;overflow:hidden;border-radius:27px;padding:23px 21px 21px;color:#fff;background:linear-gradient(118deg,#4f43c9 0%,#7250db 55%,#9367e9 100%);box-shadow:0 15px 28px rgba(92,69,201,.19);min-height:188px;margin-bottom:19px}
+.hero-card:before{content:"";position:absolute;z-index:-1;right:-33px;top:-42px;width:205px;height:205px;opacity:.19;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.9) 0deg 2deg,transparent 2deg 15deg),repeating-radial-gradient(circle at center,transparent 0 13px,rgba(255,255,255,.85) 14px 15px,transparent 16px 28px);mask-image:radial-gradient(circle,#000 0 65%,transparent 66%)}
+.hero-card:after{content:"";position:absolute;z-index:-1;left:-7%;right:-7%;bottom:-83px;height:130px;border:1px solid rgba(255,255,255,.18);border-radius:50%;transform:rotate(-7deg);box-shadow:0 -13px 0 -12px rgba(255,255,255,.35),0 -26px 0 -25px rgba(255,255,255,.22)}
+.hero-top{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;position:relative;z-index:1}
+.hero-top svg{width:26px;height:26px;fill:none;stroke:#ffe58b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hero-value{font-size:clamp(27px,7.3vw,39px);font-weight:900;letter-spacing:-1.2px;line-height:1.2;margin:14px 0 12px;overflow-wrap:anywhere;position:relative;z-index:1}
+.trend-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;position:relative;z-index:2}
+.trend-pill{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:7px 11px;background:#e8fff3;color:#087a43;font-weight:850}
+.trend-pill.down{background:#fff0f0;color:#bd3445}.trend-pill.neutral{background:rgba(255,255,255,.18);color:#fff}.trend-note{color:rgba(255,255,255,.9)}
+.hero-decoration{position:absolute;right:0;bottom:0;width:46%;height:75%;opacity:.32;z-index:-1;fill:none;stroke:#f4d98a;stroke-width:2.2}
+.hero-corner-pattern{position:absolute;right:0;top:0;width:145px;height:145px;opacity:.18;background:repeating-conic-gradient(from 0deg at 50% 50%,#fff 0 4deg,transparent 4deg 18deg);mask-image:radial-gradient(circle at 70% 25%,#000 0 48%,transparent 49%)}
+.hero-chart-icon{position:absolute;right:24px;bottom:27px;width:72px;height:66px;border-radius:15px 15px 8px 8px;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(222,222,255,.72));transform:rotate(-7deg);display:grid;place-items:center;color:#6d55d7;box-shadow:0 8px 20px rgba(30,20,100,.15)}
+.hero-chart-icon svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.section-card{background:rgba(255,255,255,.87);border:1px solid rgba(255,255,255,.95);border-radius:24px;padding:17px 14px 14px;box-shadow:var(--shadow);margin-bottom:18px}
+.section-heading{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:850;letter-spacing:-.45px;margin:0 2px 15px}
+.section-heading svg{width:23px;height:23px;color:#6442d1;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.summary-tile{min-width:0;min-height:136px;border-radius:19px;padding:13px 10px 12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end}
+.summary-tile.cash{background:linear-gradient(145deg,#e3f8ed,#e9fbf3)}.summary-tile.balance{background:linear-gradient(145deg,#e3f1ff,#e9f5ff)}.summary-tile.count{background:linear-gradient(145deg,#fff0df,#fff6e9)}
+.tile-icon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.68);margin-bottom:8px}
+.tile-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cash .tile-icon{color:#168b52;background:#d0f7df}.balance .tile-icon{color:#247bd2;background:#d4eaff}.count .tile-icon{color:#9b3b54;background:#ffe4cd}
+.tile-label{font-size:12px;font-weight:650;color:#33374c;margin-bottom:5px}.tile-value{font-size:clamp(12px,3.2vw,16px);font-weight:900;line-height:1.3;overflow-wrap:anywhere;letter-spacing:-.25px}.tile-hint{font-size:10px;color:#7d8294;margin-top:3px}
+.chart-card{padding-bottom:17px}.chart-subtitle{font-size:11px;color:#858aa0;margin:-8px 2px 14px}
+.chart-wrap{height:185px;display:flex;gap:8px;align-items:stretch;padding:3px 3px 0}
+.axis-labels{display:flex;flex-direction:column;justify-content:space-between;color:#858aa0;font-size:10px;padding:0 0 22px;white-space:nowrap}
+.chart-plot{position:relative;flex:1;display:flex;align-items:stretch;justify-content:space-around;gap:10px;padding:0 4px 22px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 43px,#e9eaf2 44px,#e9eaf2 45px)}
+.bar-column{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;min-width:0;position:relative}
+.bar-value{font-size:10px;font-weight:800;color:#33354c;white-space:nowrap;min-height:13px}
+.bar-track{height:calc(100% - 21px);width:min(100%,46px);display:flex;align-items:flex-end;justify-content:center}
+.bar-fill{width:100%;min-height:3px;border-radius:10px 10px 3px 3px;background:linear-gradient(180deg,#8f72f0,#6650d9);box-shadow:0 5px 10px rgba(103,80,217,.12)}
+.bar-column.current .bar-fill{background:linear-gradient(180deg,#43d6d2,#3294ed)}
+.bar-label{position:absolute;bottom:0;font-size:11px;color:#34364d;font-weight:650}
+.chart-empty{font-size:11px;color:#8a8fa3;text-align:center;margin-top:9px}
+.bottom-nav-wrap{position:fixed;z-index:30;bottom:0;left:0;right:0;padding:0 10px max(9px,env(safe-area-inset-bottom));pointer-events:none}
+.bottom-nav{pointer-events:auto;position:relative;width:min(100%,560px);height:79px;margin:0 auto;background:rgba(255,255,255,.96);backdrop-filter:blur(18px);border:1px solid rgba(225,226,244,.9);border-radius:25px 25px 0 0;box-shadow:0 -8px 28px rgba(45,48,100,.09);display:grid;grid-template-columns:1fr 1fr 1.12fr 1fr 1fr;align-items:end;padding:8px 5px 8px}
+.nav-item{height:57px;text-decoration:none;border:0;background:transparent;color:#777c8e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:650;min-width:0}
+.nav-item svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav-item.active{color:#5637c5}.nav-item.active:before{content:"";position:absolute;width:48px;height:43px;border-radius:15px;background:#eee9ff;z-index:-1}
+.nav-add{height:79px;align-self:start;margin-top:-36px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;color:#4e35bd;font-size:10px;font-weight:800;text-decoration:none;min-width:0;text-align:center}
+.nav-add-button{width:62px;height:62px;border:4px solid #fff;border-radius:50%;background:linear-gradient(145deg,#7c4de2,#4e35c4);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(93,62,202,.28)}
+.nav-add-button svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(20,24,48,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.profile-panel{width:min(100%,520px);max-height:min(88vh,760px);overflow:auto;background:#fff;border-radius:23px;padding:20px;box-shadow:0 20px 60px rgba(10,15,40,.22)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.panel-head h2{font-size:19px;color:#202342}
+.icon-btn{width:34px;height:34px;border:0;border-radius:50%;background:#f0f1f8;color:#555;font-size:23px}
+.profile-summary{display:flex;align-items:center;gap:12px;padding:12px;background:#f5f4ff;border-radius:16px;margin-bottom:18px}
+.avatar-large{width:54px;height:54px;flex:0 0 54px;border-radius:50%;overflow:hidden;background:#e8e4ff;color:#5b43c8;display:grid;place-items:center}
+.avatar-large svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.profile-meta{min-width:0;display:flex;flex-direction:column;gap:4px}.profile-meta strong{overflow-wrap:anywhere}.profile-meta small{color:var(--muted);overflow-wrap:anywhere}
+.setting-block{border-top:1px solid #eceef5;padding:15px 0}.setting-block h3{font-size:14px;margin-bottom:10px}
+.form-group{margin-bottom:12px}.form-group label{display:block;font-size:12px;font-weight:700;margin-bottom:7px;color:#42465a}
+.form-group input{width:100%;min-height:43px;border:1px solid #dfe2ee;border-radius:10px;padding:10px 12px;outline:none;background:#fff;color:#222}
+.form-group input:focus{border-color:#7456dc;box-shadow:0 0 0 3px rgba(103,67,216,.1)}
+.secondary-btn,.danger-btn{min-height:40px;border:0;border-radius:10px;padding:0 14px;font-size:12px;font-weight:750}
+.secondary-btn{background:#eeeaff;color:#5539c2}.danger-btn{background:#fff0f0;color:#c33d4d;width:100%}
+.small-note{font-size:11px;line-height:1.5;color:#7c8295}
+.toast{position:fixed;z-index:70;left:50%;bottom:100px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:11px 15px;border-radius:12px;background:#202342;color:#fff;font-size:12px;box-shadow:0 8px 25px rgba(0,0,0,.18)}
+@media(min-width:700px){.app-shell{padding-top:28px}.hero-card{padding:27px 28px;min-height:205px}.summary-tile{min-height:150px}.section-card{padding:20px 18px 17px}.chart-wrap{height:205px}.bottom-nav-wrap{padding-bottom:12px}}
+@media(max-width:390px){.app-shell{padding-left:12px;padding-right:12px}.topbar{gap:7px}.brand-mark{width:38px;height:38px;flex-basis:38px}.identity-name{font-size:16px}.date-chip{height:35px;padding:0 8px;font-size:11px}.profile-trigger{width:36px;height:36px;flex-basis:36px}.hero-card{padding:20px 16px;min-height:180px}.hero-chart-icon{right:15px;bottom:18px;width:55px;height:52px;opacity:.65}.hero-value{font-size:clamp(24px,7vw,32px)}.trend-line{max-width:85%}.summary-grid{gap:6px}.summary-tile{min-height:126px;padding:11px 8px}.tile-value{font-size:clamp(11px,3vw,14px)}.tile-label{font-size:11px}.section-heading{font-size:16px}.bottom-nav-wrap{padding-left:5px;padding-right:5px}.bottom-nav{padding-left:2px;padding-right:2px}.nav-item{font-size:9px}.nav-add{font-size:9px}.nav-add-button{width:58px;height:58px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="loadingScreen" class="loading-screen" role="status">
+    <span class="loading-spinner"></span>
+    <span>Memeriksa sesi akun...</span>
+  </div>
+
+  <main id="dashboardApp" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 19V13M10 19V8M16 19V4M22 19V10"/></svg>
+      </div>
+      <div class="identity">
+        <div id="headerDisplayName" class="identity-name">Pengguna</div>
+        <div class="identity-sub">Digital Report</div>
+      </div>
+      <div class="top-actions">
+        <div class="date-chip" aria-label="Tanggal hari ini">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+          <span id="todayDate">--/--/--</span>
+        </div>
+        <button class="profile-trigger" id="profileButton" type="button" aria-label="Buka pengaturan profil">
+          <svg id="headerAvatarFallback" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.1 3.4-6.2 8-6.2s7.3 2.1 8 6.2"/></svg>
+          <img id="headerAvatarImage" class="hidden" alt="Foto profil">
+        </button>
+      </div>
+    </header>
+
+    <section class="hero-card" aria-label="Total cash dan saldo hari ini">
+      <div class="hero-top">
+        <svg viewBox="0 0 24 24"><ellipse cx="9" cy="5" rx="6" ry="2.5"/><path d="M3 5v5c0 1.4 2.7 2.5 6 2.5M15 5v3M3 10v5c0 1.4 2.7 2.5 6 2.5M15 10v3M9 15c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-5M9 15v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4M9 10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5-2.7-2.5-6-2.5-6 1.1-6 2.5Z"/></svg>
+        <span>Cash + Saldo Hari Ini</span>
+      </div>
+      <div class="hero-value" id="heroTotal">Belum ada data</div>
+      <div class="trend-line">
+        <span class="trend-pill neutral" id="trendPill">Menunggu data</span>
+        <span class="trend-note" id="trendNote">Perbandingan dengan hari sebelumnya akan tampil setelah laporan tersedia.</span>
+      </div>
+      <svg class="hero-decoration" viewBox="0 0 240 190" aria-hidden="true">
+        <path d="M8 130 C55 90 92 160 142 115 S205 90 236 48" />
+        <path d="M-5 155 C55 115 92 185 142 140 S205 115 245 73" />
+      </svg>
+      <div class="hero-corner-pattern" aria-hidden="true"></div>
+      <div class="hero-chart-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 20V12M10 20V7M16 20V4M22 20V10"/></svg>
+      </div>
+    </section>
+
+    <section class="section-card summary-card" aria-label="Ringkasan hari ini">
+      <h2 class="section-heading">
+        <svg viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></svg>
+        Ringkasan Hari Ini
+      </h2>
+      <div class="summary-grid">
+        <article class="summary-tile cash">
+          <div class="tile-icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 9h18M16 13h2M7 6V4h13"/></svg></div>
+          <div class="tile-label">Total Cash</div>
+          <div class="tile-value" id="cashValue">Belum ada data</div>
+        </article>
+        <article class="summary-tile balance">
+          <div class="tile-icon"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M16 15h2"/></svg></div>
+          <div class="tile-label">Total Saldo</div>
+          <div class="tile-value" id="balanceValue">Belum ada data</div>
+        </article>
+        <article class="summary-tile count">
+          <div class="tile-icon"><svg viewBox="0 0 24 24"><path d="M7 7h14l-4-4M21 7l-4 4M17 17H3l4 4M3 17l4-4"/></svg></div>
+          <div class="tile-label">Total Transaksi</div>
+          <div class="tile-value" id="transactionCount">Belum ada data</div>
+          <div class="tile-hint">Tanggal 1 sampai hari ini</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-card chart-card" aria-label="Grafik pendapatan empat bulan terakhir">
+      <h2 class="section-heading">
+        <svg viewBox="0 0 24 24"><path d="M4 20V12M10 20V7M16 20V3M22 20V9"/></svg>
+        Pendapatan 4 Bulan Terakhir
+      </h2>
+      <p class="chart-subtitle">Perbandingan pendapatan bulanan berdasarkan laporan.</p>
+      <div class="chart-wrap">
+        <div class="axis-labels" id="chartAxis">
+          <span>Rp 8 jt</span><span>Rp 6 jt</span><span>Rp 4 jt</span><span>Rp 2 jt</span><span>Rp 0</span>
+        </div>
+        <div class="chart-plot" id="revenueChart"></div>
+      </div>
+      <p class="chart-empty" id="chartEmpty">Grafik akan terisi setelah data laporan bulanan tersedia.</p>
+    </section>
+  </main>
+
+  <nav id="bottomNav" class="bottom-nav-wrap hidden" aria-label="Navigasi utama">
+    <div class="bottom-nav">
+      <a class="nav-item active" href="dashboard.html" aria-label="Home">
+        <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg><span>Home</span>
+      </a>
+      <a class="nav-item" href="database.html" aria-label="Database">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg><span>Database</span>
+      </a>
+      <a class="nav-add" href="transaksi.html" aria-label="Tambah Transaksi">
+        <span class="nav-add-button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>Tambah Transaksi</span>
+      </a>
+      <a class="nav-item" href="report.html" aria-label="Report">
+        <svg viewBox="0 0 24 24"><path d="M4 20V12M10 20V7M16 20V3M22 20V10"/></svg><span>Report</span>
+      </a>
+      <a class="nav-item" href="loan.html" aria-label="Loan">
+        <svg viewBox="0 0 24 24"><path d="M16 11 8 5 3 9l5 5 3-2 5 4 5-5-5-4Z"/><path d="m8 14 3 3M11 12l4 4M14 10l4 4"/></svg><span>Loan</span>
+      </a>
+    </div>
+  </nav>
+
+  <div id="profileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <section class="profile-panel">
+      <div class="panel-head"><h2 id="profileTitle">Pengaturan Profil</h2><button class="icon-btn" id="closeProfile" type="button" aria-label="Tutup">×</button></div>
+      <div class="profile-summary">
+        <div class="avatar-large" id="profileAvatar"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.1 3.4-6.2 8-6.2s7.3 2.1 8 6.2"/></svg></div>
+        <div class="profile-meta"><strong id="profileCurrentName">Pengguna</strong><small id="profileEmail">-</small></div>
+      </div>
+      <div class="setting-block">
+        <h3>Nama tampilan</h3>
+        <div class="form-group"><label for="displayNameInput">Nama yang muncul di dashboard</label><input id="displayNameInput" type="text" maxlength="40" placeholder="Contoh: Toko Sayyida"></div>
+        <button class="secondary-btn" id="saveNameButton" type="button">Simpan nama</button>
+      </div>
+      <div class="setting-block">
+        <h3>Foto profil</h3>
+        <div class="form-group"><label for="avatarFile">Pilih foto</label><input id="avatarFile" type="file" accept="image/*"></div>
+        <p class="small-note">Untuk sementara foto tersimpan di perangkat ini. Sinkronisasi foto antarperangkat memerlukan Supabase Storage.</p>
+      </div>
+      <div class="setting-block">
+        <h3>Ganti kata sandi</h3>
+        <div class="form-group"><label for="newPassword">Kata sandi baru</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Minimal 6 karakter"></div>
+        <button class="secondary-btn" id="savePasswordButton" type="button">Perbarui kata sandi</button>
+      </div>
+      <div class="setting-block"><button class="danger-btn" id="logoutButton" type="button">Logout dari akun</button></div>
+    </section>
+  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script>
+(() => {
+  "use strict";
+
+  // Samakan konfigurasi ini dengan index.html yang sudah aktif.
+  const SUPABASE_URL = "https://ojhbnkrfftuenuykbcjw.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_9ISi_pq6CvNSRQIQSTnqUg_2ARV_aQ9";
+
+  const $ = (id) => document.getElementById(id);
+  let supabaseClient = null;
+  let currentUser = null;
+  let toastTimer = null;
+
+  const EMPTY_DASHBOARD_DATA = {
+    hasData: false,
+    todayCash: null,
+    todayBalance: null,
+    totalTransactions: null,
+    previousTotal: null,
+    monthlyRevenue: []
+  };
+
+  function showApp() {
+    $("loadingScreen").classList.add("hidden");
+    $("dashboardApp").classList.remove("hidden");
+    $("bottomNav").classList.remove("hidden");
+  }
+
+  function formatRupiah(value) {
+    if (value === null || value === undefined || value === "" || !Number.isFinite(Number(value))) {
+      return "Belum ada data";
+    }
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency", currency: "IDR", maximumFractionDigits: 0
+    }).format(Number(value));
+  }
+
+  function shortRupiah(value) {
+    const n = Number(value) || 0;
+    if (n >= 1000000) return "Rp " + (n / 1000000).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " jt";
+    if (n >= 1000) return "Rp " + (n / 1000).toLocaleString("id-ID", { maximumFractionDigits: 0 }) + " rb";
+    return "Rp " + n.toLocaleString("id-ID");
+  }
+
+  function formatDate(date) {
+    return new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Jakarta", day: "2-digit", month: "2-digit", year: "2-digit"
+    }).format(date);
+  }
+
+  function getDisplayName(user) {
+    const meta = user?.user_metadata || {};
+    if (meta.display_name || meta.full_name) return meta.display_name || meta.full_name;
+    const prefix = (user?.email || "Pengguna").split("@")[0];
+    return prefix.replace(/[._-]+/g, " ").replace(/\b\w/g, char => char.toUpperCase());
+  }
+
+  function setNameFont(name) {
+    const safeName = (name || "Pengguna").trim() || "Pengguna";
+    const length = safeName.length;
+    const size = Math.max(11, Math.min(18, 18 - Math.max(0, length - 12) * 0.34));
+    $("headerDisplayName").style.fontSize = size + "px";
+    $("headerDisplayName").textContent = safeName;
+  }
+
+  function avatarStorageKey() {
+    return currentUser ? "sayyida-avatar-" + currentUser.id : null;
+  }
+
+  function applyAvatar(dataUrl) {
+    const headerFallback = $("headerAvatarFallback");
+    const headerImage = $("headerAvatarImage");
+    const profileAvatar = $("profileAvatar");
+
+    if (dataUrl) {
+      headerImage.src = dataUrl;
+      headerImage.classList.remove("hidden");
+      headerFallback.classList.add("hidden");
+      profileAvatar.innerHTML = "";
+      const image = document.createElement("img");
+      image.src = dataUrl;
+      image.alt = "Foto profil";
+      profileAvatar.appendChild(image);
+    } else {
+      headerImage.removeAttribute("src");
+      headerImage.classList.add("hidden");
+      headerFallback.classList.remove("hidden");
+      profileAvatar.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.1 3.4-6.2 8-6.2s7.3 2.1 8 6.2"/></svg>';
+    }
+  }
+
+  function showToast(message) {
+    const toast = $("toast");
+    toast.textContent = message;
+    toast.classList.remove("hidden");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.add("hidden"), 3200);
+  }
+
+  function openProfile() {
+    const displayName = getDisplayName(currentUser);
+    $("profileCurrentName").textContent = displayName;
+    $("profileEmail").textContent = currentUser?.email || "";
+    $("displayNameInput").value = displayName;
+    $("profileModal").classList.remove("hidden");
+  }
+
+  function getLastFourMonths() {
+    const now = new Date();
+    return Array.from({ length: 4 }, (_, index) => {
+      const date = new Date(now.getFullYear(), now.getMonth() - (3 - index), 1);
+      return {
+        year: date.getFullYear(),
+        month: date.getMonth() + 1,
+        label: new Intl.DateTimeFormat("id-ID", { month: "short" }).format(date)
+      };
+    });
+  }
+
+  function renderDashboard(data = EMPTY_DASHBOARD_DATA) {
+    const hasData = data?.hasData === true;
+    const cash = hasData ? Number(data.todayCash || 0) : null;
+    const balance = hasData ? Number(data.todayBalance || 0) : null;
+    const total = hasData ? cash + balance : null;
+
+    $("cashValue").textContent = formatRupiah(cash);
+    $("balanceValue").textContent = formatRupiah(balance);
+    $("heroTotal").textContent = formatRupiah(total);
+    $("transactionCount").textContent = hasData && Number.isFinite(Number(data.totalTransactions))
+      ? Number(data.totalTransactions).toLocaleString("id-ID") + " transaksi"
+      : "Belum ada data";
+
+    const pill = $("trendPill");
+    const note = $("trendNote");
+    const previous = Number(data?.previousTotal);
+
+    if (hasData && data.previousTotal !== null && data.previousTotal !== undefined && Number.isFinite(previous)) {
+      const difference = total - previous;
+      const percent = previous === 0 ? null : Math.abs(difference / previous * 100);
+      pill.className = "trend-pill " + (difference < 0 ? "down" : difference > 0 ? "" : "neutral");
+      const label = difference > 0 ? "↑ Naik " : difference < 0 ? "↓ Turun " : "Tetap ";
+      pill.textContent = label + formatRupiah(Math.abs(difference)) +
+        (percent === null ? "" : " (" + percent.toFixed(1).replace(".", ",") + "%)");
+      note.textContent = "dari kemarin (" + formatRupiah(previous) + ")";
+    } else {
+      pill.className = "trend-pill neutral";
+      pill.textContent = "Menunggu data";
+      note.textContent = "Perbandingan dengan hari sebelumnya akan tampil setelah laporan tersedia.";
+    }
+
+    renderRevenueChart(data?.monthlyRevenue || []);
+  }
+
+  function renderRevenueChart(rows) {
+    const months = getLastFourMonths();
+    const values = months.map(month => {
+      const row = rows.find(item =>
+        Number(item.year) === month.year && Number(item.month) === month.month
+      );
+      return row ? Math.max(0, Number(row.revenue) || 0) : 0;
+    });
+
+    const maxValue = Math.max(8000000, ...values);
+    const chart = $("revenueChart");
+    chart.replaceChildren();
+
+    months.forEach((month, index) => {
+      const column = document.createElement("div");
+      column.className = "bar-column" + (index === 3 ? " current" : "");
+
+      const value = document.createElement("div");
+      value.className = "bar-value";
+      value.textContent = values[index] > 0 ? shortRupiah(values[index]) : "—";
+
+      const track = document.createElement("div");
+      track.className = "bar-track";
+
+      const fill = document.createElement("div");
+      fill.className = "bar-fill";
+      fill.style.height = values[index] > 0
+        ? Math.max(4, values[index] / maxValue * 100) + "%"
+        : "3px";
+
+      const label = document.createElement("div");
+      label.className = "bar-label";
+      label.textContent = month.label;
+
+      track.appendChild(fill);
+      column.append(value, track, label);
+      chart.appendChild(column);
+    });
+
+    $("chartEmpty").classList.toggle("hidden", values.some(value => value > 0));
+  }
+
+  // Adapter ini sengaja belum mengarang nama tabel/kolom.
+  // Setelah skema tabel laporan Supabase diperiksa, fungsi ini akan diisi query yang benar.
+  async function loadDashboardData() {
+    renderDashboard(EMPTY_DASHBOARD_DATA);
+  }
+
+  // API internal agar hasil query database nanti bisa dirender tanpa mengubah layout.
+  window.setDashboardData = function (data) {
+    renderDashboard(data);
+  };
+
+  async function saveDisplayName() {
+    const name = $("displayNameInput").value.trim();
+    if (!name) {
+      showToast("Nama tampilan tidak boleh kosong.");
+      return;
+    }
+
+    try {
+      const { data, error } = await supabaseClient.auth.updateUser({
+        data: { display_name: name }
+      });
+      if (error) throw error;
+
+      currentUser = data.user;
+      setNameFont(name);
+      $("profileCurrentName").textContent = name;
+      showToast("Nama tampilan berhasil diperbarui.");
+    } catch (error) {
+      showToast("Gagal memperbarui nama: " + error.message);
+    }
+  }
+
+  function saveAvatar(file) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showToast("Pilih file gambar.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      showToast("Ukuran foto maksimal 2 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        localStorage.setItem(avatarStorageKey(), reader.result);
+        applyAvatar(reader.result);
+        showToast("Foto tersimpan di perangkat ini. Sinkronisasi antarperangkat menyusul.");
+      } catch (error) {
+        showToast("Foto tidak dapat disimpan di perangkat ini.");
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function updatePassword() {
+    const password = $("newPassword").value;
+    if (password.length < 6) {
+      showToast("Kata sandi minimal 6 karakter.");
+      return;
+    }
+    try {
+      const { error } = await supabaseClient.auth.updateUser({ password });
+      if (error) throw error;
+      $("newPassword").value = "";
+      showToast("Kata sandi berhasil diperbarui.");
+    } catch (error) {
+      showToast("Gagal memperbarui kata sandi: " + error.message);
+    }
+  }
+
+  async function logout() {
+    if (!window.confirm("Yakin ingin logout dari akun ini?")) return;
+    const { error } = await supabaseClient.auth.signOut({ scope: "local" });
+    if (error) {
+      showToast("Logout gagal: " + error.message);
+      return;
+    }
+    window.location.replace("index.html");
+  }
+
+  function bindEvents() {
+    $("profileButton").addEventListener("click", openProfile);
+    $("closeProfile").addEventListener("click", () => $("profileModal").classList.add("hidden"));
+    $("profileModal").addEventListener("click", event => {
+      if (event.target === $("profileModal")) $("profileModal").classList.add("hidden");
+    });
+    $("saveNameButton").addEventListener("click", saveDisplayName);
+    $("avatarFile").addEventListener("change", event => saveAvatar(event.target.files?.[0]));
+    $("savePasswordButton").addEventListener("click", updatePassword);
+    $("logoutButton").addEventListener("click", logout);
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") $("profileModal").classList.add("hidden");
+    });
+  }
+
+  async function initializeDashboard() {
+    try {
+      if (!window.supabase || !SUPABASE_URL.startsWith("https://") ||
+          !SUPABASE_ANON_KEY.startsWith("sb_publishable_")) {
+        throw new Error("Konfigurasi Supabase belum siap.");
+      }
+
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          storage: window.localStorage
+        }
+      });
+
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) throw error;
+
+      if (!data.session?.user) {
+        window.location.replace("index.html");
+        return;
+      }
+
+      currentUser = data.session.user;
+      const displayName = getDisplayName(currentUser);
+      setNameFont(displayName);
+      $("todayDate").textContent = formatDate(new Date());
+      $("profileCurrentName").textContent = displayName;
+      $("profileEmail").textContent = currentUser.email || "";
+      $("displayNameInput").value = displayName;
+
+      let avatar = null;
+      try { avatar = localStorage.getItem(avatarStorageKey()); } catch (_) {}
+      applyAvatar(avatar);
+
+      bindEvents();
+      showApp();
+      await loadDashboardData();
+
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT" || !session?.user) {
+          window.location.replace("index.html");
+        }
+      });
+    } catch (error) {
+      $("loadingScreen").textContent = "Dashboard gagal dibuka: " + error.message;
+    }
+  }
+
+  initializeDashboard();
+})();
+
+  </script>
+</body>
+</html>
