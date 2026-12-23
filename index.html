@@ -549,16 +549,10 @@ const SUPABASE_ANON_KEY = "sb_publishable_9ISi_pq6CvNSRQIQSTnqUg_2ARV_aQ9";
     // ======================================
 
     function openDashboard(user) {
-      currentUser = user;
-
-      document.getElementById("accountEmail").textContent =
-        user.email || "-";
-
-      document.getElementById("accountId").textContent =
-        user.id;
-
-      showScreen(appScreen);
-    }
+  if (user) {
+    window.location.replace("dashboard.html");
+  }
+}
 
     // ======================================
     // 4. LOGIN
