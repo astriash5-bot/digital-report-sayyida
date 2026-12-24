@@ -64,23 +64,24 @@
 #tab-tarif .tarif-card:nth-child(4n+3) .tarif-card-head{background:linear-gradient(120deg,#e4e9f6,#d5def0)}
 #tab-tarif .tarif-card:nth-child(4n) .tarif-card-head{background:linear-gradient(120deg,#e8edf2,#d9e3eb)}
 #tab-tarif .tarif-card-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:104px;padding:22px 24px;border-radius:21px;cursor:pointer}
-#tab-tarif .tarif-card-title{min-width:0;margin:0;color:#17365d;font-size:clamp(18px,2vw,25px);font-weight:850;letter-spacing:.15px;line-height:1.2;text-transform:uppercase;overflow-wrap:anywhere}
+#tab-tarif .tarif-card-title{min-width:0;margin:0;color:#17365d;font-size:clamp(16px,1.65vw,21px);font-weight:850;letter-spacing:.15px;line-height:1.2;text-transform:uppercase;overflow-wrap:anywhere}
 #tab-tarif .tarif-card-controls{display:flex;align-items:flex-start;gap:8px;flex:none}
 #tab-tarif .type-menu-wrap{position:relative;display:flex;align-items:center}
-#tab-tarif .type-menu-trigger{width:36px;height:36px;border:1px solid rgba(23,54,93,.16);border-radius:11px;background:rgba(255,255,255,.62);color:var(--navy);font-size:23px;font-weight:850;line-height:1;display:grid;place-items:center}
-#tab-tarif .type-menu-trigger:hover{background:#fff}
+#tab-tarif .type-menu-trigger{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--navy);font-size:23px;font-weight:850;line-height:1;display:grid;place-items:center}
+#tab-tarif .type-menu-trigger:hover{background:#edf3f8}
 #tab-tarif .type-menu{display:none;position:absolute;right:0;top:42px;z-index:15;min-width:132px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 8px 24px rgba(23,54,93,.16)}
 #tab-tarif .type-menu.show{display:grid}
 #tab-tarif .type-menu button{border:0;background:transparent;text-align:left;padding:9px 11px;border-radius:7px;color:var(--navy);font-size:13px;font-weight:700}
 #tab-tarif .type-menu button:hover{background:#edf3f8}
 #tab-tarif .type-menu button.delete{color:var(--red)}
-#tab-tarif .expand-trigger{width:38px;height:38px;flex:none;border:1px solid rgba(23,54,93,.16);border-radius:11px;background:rgba(255,255,255,.62);color:var(--navy);display:grid;place-items:center}
-#tab-tarif .expand-trigger:hover{background:#fff}
-#tab-tarif .expand-trigger span{display:block;font-size:25px;font-weight:800;line-height:1;transform:translateY(-2px)}
+#tab-tarif .expand-trigger{position:absolute;top:10px;right:13px;width:30px;height:30px;flex:none;border:0;border-radius:0;background:transparent;color:var(--navy);display:grid;place-items:center;padding:0}
+#tab-tarif .expand-trigger:hover{background:transparent;color:var(--navy2)}
+#tab-tarif .expand-trigger span{display:block;font-size:27px;font-weight:800;line-height:1;transform:translateY(-2px)}
 #tab-tarif .tarif-card-meta{position:absolute;right:25px;bottom:12px;color:#28734d;font-size:11px;font-weight:800}
 #tab-tarif .tarif-card-body{padding:14px 22px 18px;background:#fff;border-radius:0 0 21px 21px}
-#tab-tarif .range-head{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:0 0 8px}
+#tab-tarif .range-head{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 8px}
 #tab-tarif .range-head strong{display:none}
+#tab-tarif .range-head .type-menu-wrap{margin-right:auto}
 #tab-tarif .add-range-icon{width:34px;height:34px;border:0;border-radius:10px;background:#eaf1f8;color:var(--navy);font-size:23px;font-weight:800;line-height:1}
 #tab-tarif .add-range-icon:hover{background:#dce9f5}
 #tab-tarif .range-list{width:100%;border-collapse:collapse;min-width:0}
@@ -102,13 +103,13 @@
   #tab-tarif #tarifTable{gap:11px;padding:12px}
   #tab-tarif .tarif-card{border-radius:19px}
   #tab-tarif .tarif-card-head{min-height:88px;padding:18px 16px;border-radius:18px}
-  #tab-tarif .tarif-card-title{font-size:19px}
+  #tab-tarif .tarif-card-title{font-size:16px;padding-right:34px}
   #tab-tarif .tarif-card-meta{right:17px;bottom:9px;font-size:10px}
   #tab-tarif .tarif-card-body{padding:10px 13px 14px}
   #tab-tarif .tarif-card-controls{gap:5px}
-  #tab-tarif .type-menu-trigger,#tab-tarif .expand-trigger{width:32px;height:32px;border-radius:9px}
-  #tab-tarif .type-menu-trigger{font-size:21px}
-  #tab-tarif .expand-trigger span{font-size:22px}
+  #tab-tarif .type-menu-trigger{width:30px;height:30px;font-size:21px}
+  #tab-tarif .expand-trigger{top:7px;right:9px;width:28px;height:28px;border:0;border-radius:0;background:transparent}
+  #tab-tarif .expand-trigger span{font-size:23px}
   #tab-tarif .range-list th,#tab-tarif .range-list td{padding:8px 5px;font-size:11px}
   #tab-tarif .range-list th{font-size:10px}
   #tab-tarif .range-list th:last-child,#tab-tarif .range-list td:last-child{width:38px}
@@ -221,12 +222,11 @@
         <div class="tarif-card-head" data-expand="${t.id}" role="button" tabindex="0" aria-expanded="${open}">
           <h3 class="tarif-card-title">${esc(t.name)}</h3>
           <div class="tarif-card-controls">
-            <div class="type-menu-wrap"><button type="button" class="type-menu-trigger" data-toggle-type-menu="${t.id}" aria-label="Menu ${esc(t.name)}" title="Menu lainnya">⋮</button><div class="type-menu"><button type="button" data-edit-type="${t.id}">Edit</button><button type="button" class="delete" data-delete-type="${t.id}">Hapus</button></div></div>
             <button type="button" class="expand-trigger" data-expand="${t.id}" aria-label="${open?"Tutup":"Buka"} rincian ${esc(t.name)}" aria-expanded="${open}"><span>${open?"⌃":"⌄"}</span></button>
           </div>
           <span class="tarif-card-meta">${ranges.length} Range</span>
         </div>
-        ${open?`<div class="tarif-card-body"><div class="range-head"><button type="button" class="add-range-icon" data-add-range="${t.id}" aria-label="Tambah range" title="Tambah range">+</button></div>${rangeContent}</div>`:""}
+        ${open?`<div class="tarif-card-body"><div class="range-head"><div class="type-menu-wrap"><button type="button" class="type-menu-trigger" data-toggle-type-menu="${t.id}" aria-label="Menu ${esc(t.name)}" title="Edit atau hapus jenis transaksi">⋮</button><div class="type-menu"><button type="button" data-edit-type="${t.id}">Edit Jenis Transaksi</button><button type="button" class="delete" data-delete-type="${t.id}">Hapus Jenis Transaksi</button></div></div><button type="button" class="add-range-icon" data-add-range="${t.id}" aria-label="Tambah range" title="Tambah range">+</button></div>${rangeContent}</div>`:""}
       </article>`;
     }).join("");
   }
