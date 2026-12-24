@@ -376,28 +376,40 @@
 
   /* 4. Tombol Jenis Transaksi pindah ke kanan atas,
         hanya menampilkan ikon plus */
-  #tab-tarif .panel-head>#addTypeBtn{
-    position:absolute;
-    top:11px;
-    right:13px;
+  
+#tab-tarif .panel-head>#addTypeBtn{
+  position:absolute;
+  top:11px;
+  right:13px;
 
-    width:36px;
-    height:36px;
-    padding:0;
+  width:34px;
+  height:34px;
+  min-width:34px;
+  padding:0;
 
-    display:grid;
-    place-items:center;
+  display:grid;
+  place-items:center;
 
-    border-radius:10px;
-    font-size:0;
-  }
+  border-radius:10px;
+  position:absolute;
 
-  #tab-tarif .panel-head>#addTypeBtn::before{
-    content:"+";
-    font-size:27px;
-    font-weight:500;
-    line-height:1;
-  }
+  color:transparent;
+  font-size:0;
+}
+
+#tab-tarif .panel-head>#addTypeBtn::before{
+  content:"+";
+  position:absolute;
+  inset:0;
+
+  display:grid;
+  place-items:center;
+
+  color:#fff;
+  font-size:26px;
+  font-weight:900;
+  line-height:1;
+  transform:translateY(-1px);
 }
 
 
@@ -412,9 +424,16 @@
       <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 12 7-12 7L4 10 16 3Z"/><path d="m4 16 12 7 12-7M4 22l12 7 12-7"/></svg></div>
       <div><h1>Database</h1><p>Konfigurasi data dan aturan transaksi</p></div>
     </div>
-    <button type="button" class="mobile-back" data-mobile-back aria-label="Kembali">
-  ←
+    
+<button type="button" class="mobile-back hidden" data-mobile-back aria-label="Kembali">
+  <svg viewBox="0 0 32 32" width="29" height="29"
+       fill="none" stroke="currentColor"
+       stroke-width="3.2" stroke-linecap="round"
+       stroke-linejoin="round">
+    <path d="M12 5 3 14l9 9v-6h7c5 0 8 2 8 6 0 2-1 4-3 5 4-1 6-4 6-8 0-6-4-10-11-10h-7V5Z"/>
+  </svg>
 </button>
+
     </header>
 
    <section class="module-menu" id="moduleMenu" aria-label="Pilih modul Database">
@@ -801,15 +820,32 @@ function openMapping(id=null){
 
 let activeTab = "tarif";
   const moduleKeys = ["tarif","bank","sources","mapping"];
-  function showMobileMenu(){
-    $("moduleMenu").classList.remove("hidden");
-    moduleKeys.forEach(k=>$("tab-"+k).classList.remove("mobile-active"));
-  }
-  function showMobileModule(key){
-    activeTab=key;
-    $("moduleMenu").classList.add("hidden");
-    moduleKeys.forEach(k=>$("tab-"+k).classList.toggle("mobile-active",k===key));
-  }
+ 
+function showMobileMenu(){
+  $("moduleMenu").classList.remove("hidden");
+
+  // Sembunyikan tombol kembali saat daftar modul tampil.
+  document.querySelector(".topbar .mobile-back")
+    ?.classList.add("hidden");
+
+  moduleKeys.forEach(k=>
+    $("tab-"+k).classList.remove("mobile-active")
+  );
+}
+
+function showMobileModule(key){
+  activeTab=key;
+  $("moduleMenu").classList.add("hidden");
+
+  // Tampilkan tombol kembali hanya saat modul dibuka.
+  document.querySelector(".topbar .mobile-back")
+    ?.classList.remove("hidden");
+
+  moduleKeys.forEach(k=>
+    $("tab-"+k).classList.toggle("mobile-active",k===key)
+  );
+}
+
   function syncResponsiveView(){
     if(window.matchMedia("(max-width: 620px)").matches){
       showMobileMenu();
