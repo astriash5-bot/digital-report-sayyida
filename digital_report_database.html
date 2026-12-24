@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#17365D">
+<title>Database | Digital Report</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#17365D;--navy2:#244A75;--ink:#243449;--muted:#718096;--bg:#F3F6FA;--line:#DCE5EE;--white:#fff;--green:#16834A;--red:#D14343;--soft:#EAF1F8;--shadow:0 12px 32px rgba(23,54,93,.08)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.page{width:min(1180px,100%);margin:auto;padding:22px 20px 112px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.brand-icon{width:42px;height:42px;display:grid;place-items:center;color:var(--navy)}.brand-icon svg{width:30px;height:30px}.brand h1{font-size:21px;margin:0;color:var(--navy);letter-spacing:-.5px}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}.back{border:1px solid var(--line);background:#fff;color:var(--navy);padding:10px 14px;border-radius:12px;font-weight:700;text-decoration:none}
+.heading{margin:0 0 18px}.heading h2{font-size:25px;margin:0 0 6px;color:var(--navy)}.heading p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.tabs{display:flex;gap:8px;padding:6px;background:#e8eef5;border-radius:15px;margin-bottom:18px;overflow:auto}.tab{border:0;background:transparent;color:#52657a;padding:11px 15px;border-radius:11px;font-weight:750;white-space:nowrap}.tab.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(23,54,93,.08)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-head h3{margin:0;color:var(--navy);font-size:17px}.panel-head p{margin:5px 0 0;color:var(--muted);font-size:12px}.btn{border:0;border-radius:11px;padding:10px 14px;font-weight:750}.btn-primary{background:var(--navy);color:#fff}.btn-light{background:#edf3f8;color:var(--navy)}.btn-danger{background:#fff0f0;color:var(--red)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.notice{margin:16px 20px 0;padding:11px 13px;border-radius:11px;background:#edf4fa;color:#49627c;font-size:12px;line-height:1.5}.notice.error{background:#fff0f0;color:#a52c36}.notice.success{background:#eaf7ef;color:#176b3d}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:13px 16px;border-bottom:1px solid #edf1f5;font-size:13px;vertical-align:middle}th{background:#f4f8f5;color:#435469;font-size:12px;font-weight:800}tr:last-child td{border-bottom:0}.muted{color:var(--muted)}.type-row{cursor:pointer}.type-row:hover{background:#fafcfe}.type-name{font-weight:750;color:#243449}.count{display:inline-block;background:#eaf1f8;color:var(--navy);font-size:11px;font-weight:800;border-radius:20px;padding:4px 8px;margin-left:7px}.actions{display:flex;gap:6px;justify-content:flex-end}.icon-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 9px;color:var(--navy);font-size:12px;font-weight:700}.icon-btn.delete{color:var(--red)}.chevron{font-size:17px;color:#718096}.range-holder td{padding:0;background:#fbfcfd}.range-inner{padding:12px 18px 16px 42px}.range-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.range-head strong{font-size:12px;color:var(--navy)}.range-table{min-width:620px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}.range-table th,.range-table td{padding:10px 12px;font-size:12px}.empty{padding:28px 18px;text-align:center;color:var(--muted);font-size:13px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:750;color:#465a70}.field input,.field select{width:100%;border:1px solid #cfdbe6;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(23,54,93,.09)}.modal-backdrop{position:fixed;inset:0;background:rgba(15,30,48,.42);display:grid;place-items:center;padding:16px;z-index:30}.modal{width:min(520px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.2)}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}.modal-head h3{margin:0;color:var(--navy);font-size:17px}.modal-body{padding:20px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.close{border:0;background:#edf2f7;border-radius:9px;width:32px;height:32px;font-size:18px;color:var(--navy)}
+.status{padding:10px 13px;border-radius:10px;font-size:12px;margin:14px 20px 0;display:none}.status.show{display:block}.status.error{background:#fff0f0;color:#a52c36}.status.ok{background:#eaf7ef;color:#176b3d}
+.bottom-nav{position:fixed;z-index:20;bottom:12px;left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-around;padding:10px 14px;background:rgba(255,255,255,.96);border:1px solid #e3eaf1;border-radius:22px;box-shadow:0 12px 34px rgba(23,54,93,.16);backdrop-filter:blur(12px)}.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;color:#788597;text-decoration:none;font-size:11px;font-weight:700;min-width:64px}.nav-item svg{width:21px;height:21px}.nav-item.active{color:var(--navy)}.nav-add{width:52px;height:52px;margin-top:-29px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;border:4px solid var(--bg);font-size:30px;text-decoration:none;box-shadow:0 5px 15px rgba(23,54,93,.22)}
+.loading{min-height:65vh;display:grid;place-items:center;color:var(--navy);font-weight:700}.hidden-screen{display:none!important}
+@media(min-width:900px){.page{padding-top:30px}.heading h2{font-size:28px}.panel-head{padding:21px 24px}}
+@media(max-width:620px){.page{padding:15px 12px 105px}.topbar{margin-bottom:18px}.brand h1{font-size:19px}.heading h2{font-size:22px}.panel-head{padding:15px}.panel-head p{max-width:240px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.bottom-nav{bottom:8px;padding:8px 7px}.nav-item{min-width:52px;font-size:10px}.nav-add{width:48px;height:48px}}
+</style>
+</head>
+<body>
+
+<details id="sqlSetup" style="max-width:1180px;margin:18px auto;padding:0 20px;color:#243449">
+  <summary style="cursor:pointer;background:#fff;border:1px solid #DCE5EE;border-radius:12px;padding:13px 16px;font-weight:800;color:#17365D">
+    Setup awal Supabase — buka jika tabel Database belum dibuat
+  </summary>
+  <div style="background:#fff;border:1px solid #DCE5EE;border-top:0;border-radius:0 0 12px 12px;padding:16px">
+    <p style="font-size:13px;line-height:1.6;margin:0 0 10px">
+      Salin SQL di bawah, lalu jalankan satu kali melalui Supabase → SQL Editor → New query → Run.
+      Setelah selesai, muat ulang halaman ini.
+    </p>
+    <button type="button" id="copySetupSql" style="border:0;border-radius:9px;background:#17365D;color:#fff;padding:10px 14px;font-weight:750;cursor:pointer;margin-bottom:10px">Salin SQL Setup</button>
+    <textarea id="setupSqlText" readonly style="display:block;width:100%;min-height:260px;border:1px solid #DCE5EE;border-radius:10px;padding:12px;font:12px/1.5 ui-monospace,monospace;color:#243449;background:#f8fafc;resize:vertical">-- DIGITAL REPORT SAYYIDA: DATABASE SETUP
+-- Jalankan seluruh script ini di Supabase Dashboard &gt; SQL Editor &gt; New query.
+-- Semua tabel memiliki user_id + RLS sehingga setiap akun hanya mengakses datanya sendiri.
+
+create extension if not exists pgcrypto;
+
+create table if not exists public.dr_transaction_types (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name text not null check (length(trim(name)) &gt; 0),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (user_id, name)
+);
+
+create table if not exists public.dr_admin_ranges (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  transaction_type_id uuid not null references public.dr_transaction_types(id) on delete restrict,
+  nominal_min numeric(18,2) not null check (nominal_min &gt;= 0),
+  nominal_max numeric(18,2) not null check (nominal_max &gt;= nominal_min),
+  admin_fee numeric(18,2) not null default 0 check (admin_fee &gt;= 0),
+  charge numeric(18,2) not null default 0 check (charge &gt;= 0),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.dr_bank_fees (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  transaction_type_id uuid not null references public.dr_transaction_types(id) on delete restrict,
+  bank_fee numeric(18,2) not null default 0 check (bank_fee &gt;= 0),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (user_id, transaction_type_id)
+);
+
+create table if not exists public.dr_balance_sources (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  bank_name text not null check (length(trim(bank_name)) &gt; 0),
+  account_number text not null check (length(trim(account_number)) &gt; 0),
+  account_name text not null check (length(trim(account_name)) &gt; 0),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.dr_balance_mappings (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  transaction_type_id uuid not null references public.dr_transaction_types(id) on delete restrict,
+  category text,
+  effect text,
+  source_balance_id uuid references public.dr_balance_sources(id) on delete restrict,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (user_id, transaction_type_id)
+);
+
+-- Index untuk mempercepat pemuatan data per akun.
+create index if not exists dr_types_user_idx on public.dr_transaction_types(user_id);
+create index if not exists dr_ranges_user_type_idx on public.dr_admin_ranges(user_id, transaction_type_id);
+create index if not exists dr_fees_user_idx on public.dr_bank_fees(user_id);
+create index if not exists dr_sources_user_idx on public.dr_balance_sources(user_id);
+create index if not exists dr_mappings_user_idx on public.dr_balance_mappings(user_id);
+
+-- Aktifkan RLS pada seluruh tabel.
+alter table public.dr_transaction_types enable row level security;
+alter table public.dr_admin_ranges enable row level security;
+alter table public.dr_bank_fees enable row level security;
+alter table public.dr_balance_sources enable row level security;
+alter table public.dr_balance_mappings enable row level security;
+
+-- Policies idempotent: aman dijalankan ulang.
+drop policy if exists &quot;Users manage own transaction types&quot; on public.dr_transaction_types;
+create policy &quot;Users manage own transaction types&quot; on public.dr_transaction_types
+for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists &quot;Users manage own admin ranges&quot; on public.dr_admin_ranges;
+create policy &quot;Users manage own admin ranges&quot; on public.dr_admin_ranges
+for all to authenticated using (auth.uid() = user_id) with check (
+  auth.uid() = user_id and exists (
+    select 1 from public.dr_transaction_types t
+    where t.id = transaction_type_id and t.user_id = auth.uid()
+  )
+);
+
+drop policy if exists &quot;Users manage own bank fees&quot; on public.dr_bank_fees;
+create policy &quot;Users manage own bank fees&quot; on public.dr_bank_fees
+for all to authenticated using (auth.uid() = user_id) with check (
+  auth.uid() = user_id and exists (
+    select 1 from public.dr_transaction_types t
+    where t.id = transaction_type_id and t.user_id = auth.uid()
+  )
+);
+
+drop policy if exists &quot;Users manage own balance sources&quot; on public.dr_balance_sources;
+create policy &quot;Users manage own balance sources&quot; on public.dr_balance_sources
+for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists &quot;Users manage own balance mappings&quot; on public.dr_balance_mappings;
+create policy &quot;Users manage own balance mappings&quot; on public.dr_balance_mappings
+for all to authenticated using (auth.uid() = user_id) with check (
+  auth.uid() = user_id
+  and exists (select 1 from public.dr_transaction_types t where t.id = transaction_type_id and t.user_id = auth.uid())
+  and (
+    source_balance_id is null or exists (
+      select 1 from public.dr_balance_sources s
+      where s.id = source_balance_id and s.user_id = auth.uid()
+    )
+  )
+);
+
+grant select, insert, update, delete on public.dr_transaction_types to authenticated;
+grant select, insert, update, delete on public.dr_admin_ranges to authenticated;
+grant select, insert, update, delete on public.dr_bank_fees to authenticated;
+grant select, insert, update, delete on public.dr_balance_sources to authenticated;
+grant select, insert, update, delete on public.dr_balance_mappings to authenticated;
+</textarea>
+    <span id="copySqlFeedback" style="display:block;font-size:12px;color:#16834A;margin-top:7px"></span>
+  </div>
+</details>
+<script>
+document.getElementById("copySetupSql").addEventListener("click", async function(){
+  const box=document.getElementById("setupSqlText");
+  try{await navigator.clipboard.writeText(box.value);document.getElementById("copySqlFeedback").textContent="SQL berhasil disalin."}
+  catch(e){box.focus();box.select();document.execCommand("copy");document.getElementById("copySqlFeedback").textContent="Silakan salin SQL yang sudah dipilih."}
+});
+</script>
+
+<div id="loading" class="loading">Memeriksa sesi akun...</div>
+<main id="app" class="page hidden">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 12 7-12 7L4 10 16 3Z"/><path d="m4 16 12 7 12-7M4 22l12 7 12-7"/></svg></div>
+      <div><h1>Database</h1><p>Konfigurasi data dan aturan transaksi</p></div>
+    </div>
+    <a class="back" href="dashboard.html">← Kembali</a>
+  </header>
+
+  <section class="heading"><h2>Data Master</h2><p>Kelola tarif, biaya bank, sumber saldo, dan pemetaan arus keuangan untuk akun Anda.</p></section>
+  <nav class="tabs" aria-label="Menu database">
+    <button class="tab active" data-tab="tarif">Tarif Admin</button>
+    <button class="tab" data-tab="bank">Biaya Admin Bank</button>
+    <button class="tab" data-tab="sources">Sumber Saldo</button>
+    <button class="tab" data-tab="mapping">Pemetaan IN/OUT</button>
+  </nav>
+
+  <section id="tab-tarif" class="panel">
+    <div class="panel-head"><div><h3>Tarif Admin</h3><p>Kelompokkan beberapa rentang nominal di bawah satu jenis transaksi.</p></div><button class="btn btn-primary" id="addTypeBtn">＋ Jenis Transaksi</button></div>
+    <div id="tarifStatus" class="status"></div><div id="tarifTable" class="table-wrap"></div>
+  </section>
+  <section id="tab-bank" class="panel hidden">
+    <div class="panel-head"><div><h3>Biaya Admin Bank</h3><p>Catat potongan bank atau penyedia layanan untuk setiap transaksi.</p></div><button class="btn btn-primary" id="addBankBtn">＋ Tambah Biaya</button></div>
+    <div id="bankStatus" class="status"></div><div id="bankTable" class="table-wrap"></div>
+  </section>
+  <section id="tab-sources" class="panel hidden">
+    <div class="panel-head"><div><h3>Sumber Saldo</h3><p>Daftarkan bank/rekening yang digunakan sebagai sumber atau tujuan saldo.</p></div><button class="btn btn-primary" id="addSourceBtn">＋ Sumber Saldo</button></div>
+    <div id="sourcesStatus" class="status"></div><div id="sourcesTable" class="table-wrap"></div>
+  </section>
+  <section id="tab-mapping" class="panel hidden">
+    <div class="panel-head"><div><h3>Pemetaan Saldo IN/OUT</h3><p>Tentukan kategori saldo, efek cash/saldo, dan sumber saldo untuk setiap jenis transaksi.</p></div><button class="btn btn-primary" id="addMappingBtn">＋ Pemetaan</button></div>
+    <div id="mappingStatus" class="status"></div><div id="mappingTable" class="table-wrap"></div>
+  </section>
+</main>
+
+<nav class="bottom-nav hidden" id="bottomNav" aria-label="Navigasi utama">
+  <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg>Home</a>
+  <a class="nav-item active" href="database.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg>Database</a>
+  <a class="nav-add" href="dashboard.html#add" aria-label="Tambah transaksi">+</a>
+  <a class="nav-item" href="dashboard.html#report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20V11m5 9V5m5 15v-8m5 8V3"/></svg>Report</a>
+  <a class="nav-item" href="dashboard.html#loan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 12 4 8l4-4m8 8 4 4-4 4M4 8h12a4 4 0 0 1 4 4m-16 4h12a4 4 0 0 0 4-4"/></svg>Loan</a>
+</nav>
+
+<div id="modalHost"></div>
+<script>
+(() => {
+  "use strict";
+  const SUPABASE_URL = "https://ojhbnkrfftuenuykbcjw.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_9ISi_pq6CvNSRQIQSTnqUg_2ARV_a9Q";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  let user = null, state = {types:[],ranges:[],fees:[],sources:[],mappings:[]}, openTypes = new Set();
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const rupiah = n => "Rp " + Number(n||0).toLocaleString("id-ID");
+  const num = v => Number(String(v).replace(/[^\d]/g,"") || 0);
+  const showStatus = (id,msg,type="ok") => { const el=$(id); el.textContent=msg; el.className="status show "+(type==="error"?"error":"ok"); };
+  const hideStatus = id => { const el=$(id); el.className="status"; el.textContent=""; };
+  const typeName = id => state.types.find(x=>x.id===id)?.name || "Jenis tidak ditemukan";
+  const sourceName = id => {const s=state.sources.find(x=>x.id===id);return s?`${s.bank_name} · ${s.account_name} (${s.account_number})`:"—";};
+  const tableEmpty = cols => `<div class="empty">Belum ada data. Gunakan tombol tambah untuk mulai mengisi.</div>`;
+  async function loadAll(){
+    const specs=[["types","dr_transaction_types","name"],["ranges","dr_admin_ranges","nominal_min"],["fees","dr_bank_fees","bank_fee"],["sources","dr_balance_sources","bank_name"],["mappings","dr_balance_mappings","category"]];
+    for(const [key,table,order] of specs){
+      const {data,error}=await db.from(table).select("*").order(order,{ascending:true});
+      if(error) throw new Error(`${table}: ${error.message}`);
+      state[key]=data||[];
+    }
+    renderAll();
+  }
+  function renderAll(){renderTarif();renderFees();renderSources();renderMappings();}
+  function renderTarif(){
+    const host=$("tarifTable");
+    if(!state.types.length){host.innerHTML=tableEmpty();return;}
+    host.innerHTML=`<table><thead><tr><th>Jenis Transaksi</th><th>Jumlah Range</th><th style="text-align:right">Aksi</th><th></th></tr></thead><tbody>${state.types.map(t=>{
+      const ranges=state.ranges.filter(r=>r.transaction_type_id===t.id).sort((a,b)=>a.nominal_min-b.nominal_min),open=openTypes.has(t.id);
+      return `<tr class="type-row" data-expand="${t.id}"><td><span class="type-name">${esc(t.name)}</span></td><td><span class="count">${ranges.length} range</span></td><td><div class="actions"><button class="icon-btn" data-edit-type="${t.id}">Edit</button><button class="icon-btn delete" data-delete-type="${t.id}">Hapus</button></div></td><td class="chevron">${open?"⌃":"⌄"}</td></tr>${open?`<tr class="range-holder"><td colspan="4"><div class="range-inner"><div class="range-head"><strong>Rincian tarif · ${esc(t.name)}</strong><button class="btn btn-light" data-add-range="${t.id}">＋ Tambah Range</button></div>${ranges.length?`<table class="range-table"><thead><tr><th>No.</th><th>Nominal Min</th><th>Nominal Max</th><th>Biaya Admin</th><th>Charge</th><th>Aksi</th></tr></thead><tbody>${ranges.map((r,i)=>`<tr><td>${i+1}</td><td>${rupiah(r.nominal_min)}</td><td>${rupiah(r.nominal_max)}</td><td>${rupiah(r.admin_fee)}</td><td>${rupiah(r.charge)}</td><td><div class="actions"><button class="icon-btn" data-edit-range="${r.id}">Edit</button><button class="icon-btn delete" data-delete-range="${r.id}">Hapus</button></div></td></tr>`).join("")}</tbody></table>`:tableEmpty()}</div></td></tr>`:""}`;
+    }).join("")}</tbody></table>`;
+  }
+  function renderFees(){
+    $("bankTable").innerHTML=state.fees.length?`<table><thead><tr><th>Jenis Transaksi</th><th>Biaya Admin Bank</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${state.fees.map(f=>`<tr><td class="type-name">${esc(typeName(f.transaction_type_id))}</td><td>${rupiah(f.bank_fee)}</td><td><div class="actions"><button class="icon-btn" data-edit-fee="${f.id}">Edit</button><button class="icon-btn delete" data-delete-fee="${f.id}">Hapus</button></div></td></tr>`).join("")}</tbody></table>`:tableEmpty();
+  }
+  function renderSources(){
+    $("sourcesTable").innerHTML=state.sources.length?`<table><thead><tr><th>Bank</th><th>Nomor Rekening</th><th>Nama Pemilik</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${state.sources.map(s=>`<tr><td class="type-name">${esc(s.bank_name)}</td><td>${esc(s.account_number)}</td><td>${esc(s.account_name)}</td><td><div class="actions"><button class="icon-btn" data-edit-source="${s.id}">Edit</button><button class="icon-btn delete" data-delete-source="${s.id}">Hapus</button></div></td></tr>`).join("")}</tbody></table>`:tableEmpty();
+  }
+  function renderMappings(){
+    $("mappingTable").innerHTML=state.mappings.length?`<table><thead><tr><th>Jenis Transaksi</th><th>Kategori</th><th>Efek</th><th>Sumber Saldo</th><th style="text-align:right">Aksi</th></tr></thead><tbody>${state.mappings.map(m=>`<tr><td class="type-name">${esc(typeName(m.transaction_type_id))}</td><td>${esc(m.category||"—")}</td><td>${esc(m.effect||"—")}</td><td>${esc(sourceName(m.source_balance_id))}</td><td><div class="actions"><button class="icon-btn" data-edit-mapping="${m.id}">Edit</button><button class="icon-btn delete" data-delete-mapping="${m.id}">Hapus</button></div></td></tr>`).join("")}</tbody></table>`:tableEmpty();
+  }
+  function openModal(title,body,onSave,label="Simpan"){
+    $("modalHost").innerHTML=`<div class="modal-backdrop" id="backdrop"><section class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h3>${title}</h3><button class="close" id="closeModal" aria-label="Tutup">×</button></div><div class="modal-body">${body}<div class="modal-actions"><button class="btn btn-light" id="cancelModal">Batal</button><button class="btn btn-primary" id="saveModal">${label}</button></div></div></section></div>`;
+    const close=()=>{$("modalHost").innerHTML="";};$("closeModal").onclick=close;$("cancelModal").onclick=close;$("backdrop").addEventListener("click",e=>{if(e.target.id==="backdrop")close();});
+    $("saveModal").onclick=async()=>{const b=$("saveModal");b.disabled=true;b.textContent="Menyimpan...";try{await onSave();close();await loadAll();}catch(e){alert(e.message||String(e));b.disabled=false;b.textContent=label;}};
+  }
+  const field=(label,id,value="",type="text",placeholder="")=>`<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}" required></div>`;
+  const selectField=(label,id,opts,value="")=>`<div class="field"><label for="${id}">${label}</label><select id="${id}" required><option value="">Pilih ${label.toLowerCase()}</option>${opts.map(o=>`<option value="${o.value}" ${o.value===value?"selected":""}>${esc(o.label)}</option>`).join("")}</select></div>`;
+  const typeOptions=()=>state.types.map(t=>({value:t.id,label:t.name}));
+  const sourceOptions=()=>state.sources.map(s=>({value:s.id,label:`${s.bank_name} · ${s.account_name} (${s.account_number})`}));
+  async function save(table,id,payload){let q=id?db.from(table).update(payload).eq("id",id):db.from(table).insert(payload);const {error}=await q;if(error)throw error;}
+  async function remove(table,id){if(!confirm("Yakin ingin menghapus data ini?"))return;const {error}=await db.from(table).delete().eq("id",id);if(error)throw error;await loadAll();}
+  function openType(id=null){
+    const t=state.types.find(x=>x.id===id);
+    openModal(id?"Edit Jenis Transaksi":"Tambah Jenis Transaksi",`<div class="form-grid">${field("Nama Jenis Transaksi","typeName",t?.name||"","","Contoh: Tarik Tunai")}</div>`,async()=>{const name=$("typeName").value.trim();if(!name)throw Error("Nama transaksi wajib diisi.");await save("dr_transaction_types",id,{name});});
+  }
+  function openRange(typeId,id=null){
+    const r=state.ranges.find(x=>x.id===id);
+    openModal(id?"Edit Range Tarif":"Tambah Range Tarif",`<div class="form-grid">${field("Nominal Minimum (Rp)","min",r?.nominal_min??"","number","1000")}${field("Nominal Maksimum (Rp)","max",r?.nominal_max??"","number","1000000")}${field("Biaya Admin (Rp)","admin",r?.admin_fee??0,"number","3000")}${field("Charge (Rp)","charge",r?.charge??0,"number","0")}</div>`,async()=>{
+      const min=num($("min").value),max=num($("max").value),admin=num($("admin").value),charge=num($("charge").value);
+      if(min<0||max<min)throw Error("Range nominal tidak valid. Nominal maksimum harus sama atau lebih besar dari minimum.");
+      const overlap=state.ranges.some(x=>x.transaction_type_id===typeId&&x.id!==id&&min<=Number(x.nominal_max)&&max>=Number(x.nominal_min));
+      if(overlap)throw Error("Range bertabrakan dengan range lain pada jenis transaksi ini. Periksa batas nominalnya.");
+      await save("dr_admin_ranges",id,{transaction_type_id:typeId,nominal_min:min,nominal_max:max,admin_fee:admin,charge});
+    });
+  }
+  function openFee(id=null){
+    const f=state.fees.find(x=>x.id===id);
+    openModal(id?"Edit Biaya Admin Bank":"Tambah Biaya Admin Bank",`<div class="form-grid">${selectField("Jenis Transaksi","feeType",typeOptions(),f?.transaction_type_id||"")}${field("Biaya Admin Bank (Rp)","feeAmount",f?.bank_fee??0,"number","0")}</div>`,async()=>{
+      const typeId=$("feeType").value;if(!typeId)throw Error("Pilih jenis transaksi.");await save("dr_bank_fees",id,{transaction_type_id:typeId,bank_fee:num($("feeAmount").value)});
+    });
+  }
+  function openSource(id=null){
+    const s=state.sources.find(x=>x.id===id);
+    openModal(id?"Edit Sumber Saldo":"Tambah Sumber Saldo",`<div class="form-grid">${field("Bank","bankName",s?.bank_name||"","","Contoh: BRI")}${field("Nomor Rekening","accountNumber",s?.account_number||"","","Masukkan nomor rekening")}${field("Nama Pemilik Rekening","accountName",s?.account_name||"","","Nama pemilik rekening")}</div>`,async()=>{
+      const bank_name=$("bankName").value.trim(),account_number=$("accountNumber").value.trim(),account_name=$("accountName").value.trim();
+      if(!bank_name||!account_number||!account_name)throw Error("Bank, nomor rekening, dan nama pemilik wajib diisi.");
+      await save("dr_balance_sources",id,{bank_name,account_number,account_name});
+    });
+  }
+  function openMapping(id=null){
+    const m=state.mappings.find(x=>x.id===id);
+    openModal(id?"Edit Pemetaan":"Tambah Pemetaan IN/OUT",`<div class="form-grid">${selectField("Jenis Transaksi","mapType",typeOptions(),m?.transaction_type_id||"")}${selectField("Kategori","category",["None","Saldo IN","Saldo OUT","Saldo IN Mesin","Saldo OUT Mesin","Saldo IN ATM 1","Saldo OUT ATM 1","Saldo IN ATM 2","Saldo OUT ATM 2"].map(x=>({value:x,label:x})),m?.category||"")}${selectField("Efek","effect",["None","Cash In","Cash Out","Saldo IN","Saldo OUT","Saldo IN ATM 1","Saldo OUT ATM 1","Saldo IN ATM 2","Saldo OUT ATM 2"].map(x=>({value:x,label:x})),m?.effect||"")}${selectField("Sumber Saldo","source",[{value:"",label:"— Tidak menggunakan sumber saldo —"},...sourceOptions()],m?.source_balance_id||"")}</div>`,async()=>{
+      const transaction_type_id=$("mapType").value;if(!transaction_type_id)throw Error("Pilih jenis transaksi.");
+      await save("dr_balance_mappings",id,{transaction_type_id,category:$("category").value||null,effect:$("effect").value||null,source_balance_id:$("source").value||null});
+    });
+  }
+  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["tarif","bank","sources","mapping"].forEach(k=>$("tab-"+k).classList.toggle("hidden",k!==b.dataset.tab));}));
+  $("addTypeBtn").onclick=()=>openType();$("addBankBtn").onclick=()=>openFee();$("addSourceBtn").onclick=()=>openSource();$("addMappingBtn").onclick=()=>openMapping();
+  document.addEventListener("click",async e=>{
+    const b=e.target.closest("button");if(!b)return;
+    try{
+      if(b.dataset.expand){const id=b.dataset.expand;openTypes.has(id)?openTypes.delete(id):openTypes.add(id);renderTarif();}
+      else if(b.dataset.editType)openType(b.dataset.editType);
+      else if(b.dataset.deleteType){const id=b.dataset.deleteType;if(state.ranges.some(x=>x.transaction_type_id===id)||state.fees.some(x=>x.transaction_type_id===id)||state.mappings.some(x=>x.transaction_type_id===id)){alert("Jenis transaksi masih dipakai pada Tarif Admin, Biaya Admin Bank, atau Pemetaan IN/OUT. Hapus atau pindahkan keterkaitannya terlebih dahulu.");return;}await remove("dr_transaction_types",id);}
+      else if(b.dataset.addRange)openRange(b.dataset.addRange);
+      else if(b.dataset.editRange){const r=state.ranges.find(x=>x.id===b.dataset.editRange);openRange(r.transaction_type_id,r.id);}
+      else if(b.dataset.deleteRange)await remove("dr_admin_ranges",b.dataset.deleteRange);
+      else if(b.dataset.editFee)openFee(b.dataset.editFee);
+      else if(b.dataset.deleteFee)await remove("dr_bank_fees",b.dataset.deleteFee);
+      else if(b.dataset.editSource)openSource(b.dataset.editSource);
+      else if(b.dataset.deleteSource){const id=b.dataset.deleteSource;if(state.mappings.some(x=>x.source_balance_id===id)){alert("Sumber saldo masih digunakan dalam pemetaan. Ubah pemetaannya terlebih dahulu sebelum menghapus sumber saldo ini.");return;}await remove("dr_balance_sources",id);}
+      else if(b.dataset.editMapping)openMapping(b.dataset.editMapping);
+      else if(b.dataset.deleteMapping)await remove("dr_balance_mappings",b.dataset.deleteMapping);
+    }catch(err){alert(err.message||String(err));}
+  });
+  async function init(){
+    try{
+      const {data,error}=await db.auth.getSession();if(error)throw error;
+      user=data.session?.user;if(!user){location.replace("index.html");return;}
+      await loadAll();$("loading").classList.add("hidden");$("app").classList.remove("hidden");$("bottomNav").classList.remove("hidden");
+    }catch(e){$("loading").textContent="Gagal memuat Database: "+e.message+" · Pastikan SQL setup sudah dijalankan di Supabase.";}
+  }
+  db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT")location.replace("index.html");});
+  init();
+})();
+</script>
+</body>
+</html>
