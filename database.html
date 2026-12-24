@@ -593,7 +593,6 @@ if(!e.target.closest(".master-action-wrap")){
 
         menu.classList.toggle("show");
       }
-      else if(b.dataset.toggleTypeMenu){
       else if(b.dataset.toggleRangeMenu){
         const menu=b.parentElement.querySelector(".range-action-menu");
         document.querySelectorAll("#tab-tarif .type-menu.show,#tab-tarif .range-action-menu.show").forEach(x=>{if(x!==menu)x.classList.remove("show");});
