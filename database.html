@@ -311,6 +311,93 @@
     font-size:36px;
   }
 }
+  
+/* PERBAIKAN KHUSUS MOBILE - TARIF ADMIN */
+@media(max-width:620px){
+
+  /* 1. Tombol Semua Modul pindah ke kanan atas,
+        hanya ikon tanpa tulisan dan background */
+  .page{
+    position:relative;
+  }
+
+  .mobile-back{
+    position:absolute;
+    top:20px;
+    right:14px;
+    z-index:10;
+
+    display:grid;
+    place-items:center;
+
+    width:36px;
+    height:36px;
+    padding:0;
+
+    border:0;
+    border-radius:0;
+    background:transparent;
+    color:var(--navy);
+
+    font-size:0;
+    box-shadow:none;
+  }
+
+  .mobile-back::before{
+    content:"☰";
+    font-size:25px;
+    line-height:1;
+  }
+
+  /* 2. Kecilkan ukuran tulisan deskripsi Tarif Admin */
+  #tab-tarif .panel-head p{
+    font-size:11px;
+    line-height:1.4;
+    max-width:230px;
+    margin-top:4px;
+  }
+
+  /* 3. Judul dan deskripsi lebih rapat ke kiri */
+  #tab-tarif .panel-head{
+    position:relative;
+    justify-content:flex-start;
+    align-items:flex-start;
+    padding:15px 14px;
+  }
+
+  #tab-tarif .panel-head>div{
+    flex:1 1 auto;
+    min-width:0;
+    margin:0;
+    text-align:left;
+  }
+
+  /* 4. Tombol Jenis Transaksi pindah ke kanan atas,
+        hanya menampilkan ikon plus */
+  #tab-tarif .panel-head>#addTypeBtn{
+    position:absolute;
+    top:11px;
+    right:13px;
+
+    width:36px;
+    height:36px;
+    padding:0;
+
+    display:grid;
+    place-items:center;
+
+    border-radius:10px;
+    font-size:0;
+  }
+
+  #tab-tarif .panel-head>#addTypeBtn::before{
+    content:"+";
+    font-size:27px;
+    font-weight:500;
+    line-height:1;
+  }
+}
+
 
 </style>
 </head>
