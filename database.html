@@ -607,9 +607,10 @@ function openMapping(id=null){
     "effect"
   );
 
-  const makeOptionsHTML=(type,value="")=>{
+  
+  const makeOptionsHTML=(type,value="",sourceId=selectedSourceId)=>{
     const label=type==="category"?"kategori":"efek";
-    const options=getMappingOptions($("source").value,type);
+    const options=getMappingOptions(sourceId,type);
 
     return `
       <option value="">Pilih ${label}</option>
@@ -621,6 +622,7 @@ function openMapping(id=null){
       `).join("")}
     `;
   };
+
 
   openModal(
     id?"Edit Pemetaan":"Tambah Pemetaan IN/OUT",
@@ -673,11 +675,11 @@ function openMapping(id=null){
 
   // Ketika sumber saldo diganti, pilihan kategori dan efek ikut berubah.
   $("source").addEventListener("change",()=>{
-    $("category").innerHTML=makeOptionsHTML("category");
-    $("effect").innerHTML=makeOptionsHTML("effect");
-  });
-}
+  const sourceId=$("source").value;
 
+  $("category").innerHTML=makeOptionsHTML("category","",sourceId);
+  $("effect").innerHTML=makeOptionsHTML("effect","",sourceId);
+});
   let activeTab = "tarif";
   const moduleKeys = ["tarif","bank","sources","mapping"];
   function showMobileMenu(){
