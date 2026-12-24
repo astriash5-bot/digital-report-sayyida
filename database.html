@@ -259,6 +259,59 @@
 }
 
 
+/* Penyempurnaan layout Database khusus PC */
+@media(min-width:900px){
+
+  /* Seimbangkan posisi kolom Range Nominal dan Tarif Admin */
+  #tab-tarif .range-list{
+    table-layout:fixed;
+  }
+
+  #tab-tarif .range-list th:first-child,
+  #tab-tarif .range-list td:first-child{
+    width:52%;
+    padding-left:22px;
+  }
+
+  #tab-tarif .range-list th:nth-child(2),
+  #tab-tarif .range-list td:nth-child(2){
+    width:44%;
+    padding-left:12px;
+  }
+
+  #tab-tarif .range-list th:last-child,
+  #tab-tarif .range-list td:last-child{
+    width:4%;
+  }
+
+  /* Navigasi bawah lebih besar seperti Dashboard */
+  .bottom-nav{
+    width:min(1500px,calc(100% - 80px));
+    max-width:1500px;
+    bottom:14px;
+    padding:14px 30px;
+    border-radius:26px;
+  }
+
+  .nav-item{
+    min-width:100px;
+    gap:6px;
+    font-size:14px;
+  }
+
+  .nav-item svg{
+    width:26px;
+    height:26px;
+  }
+
+  .nav-add{
+    width:66px;
+    height:66px;
+    margin-top:-36px;
+    font-size:36px;
+  }
+}
+
 </style>
 </head>
 <body>
