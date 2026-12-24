@@ -530,99 +530,64 @@ const rangeContent=ranges.length?`<table class="range-list"><thead><tr><th>Range
     });
   }
   
+
 function openMapping(id=null){
   const m=state.mappings.find(x=>x.id===id);
   const selectedSourceId=m?.source_balance_id||"";
 
-  // Mengambil nama BANK dari sumber saldo yang dipilih.
+  // Mengambil nama BANK dari sumber saldo.
   const getBankName=sourceId=>{
     const source=state.sources.find(x=>x.id===sourceId);
     return source?.bank_name?.trim()||"";
   };
 
-  // Membuat pilihan kategori dan efek berdasarkan BANK.
-  const getMappingOptions=(sourceId,type)=>{
+  // Pilihan kategori dan efek mengikuti BANK yang dipilih.
+  const makeOptionsHTML=(type,value="",sourceId=selectedSourceId)=>{
     const bank=getBankName(sourceId);
+    const label=type==="category"?"kategori":"efek";
 
-    if(!bank)return [];
+    let options=[];
 
-    if(type==="category"){
-      return [
-        "None",
-        `Saldo IN ${bank}`,
-        `Saldo OUT ${bank}`,
-        "Saldo IN Mesin",
-        "Saldo OUT Mesin",
-        "Saldo IN ATM 1",
-        "Saldo OUT ATM 1",
-        "Saldo IN ATM 2",
-        "Saldo OUT ATM 2"
-      ].map(x=>({value:x,label:x}));
+    if(bank){
+      if(type==="category"){
+        options=[
+          `Saldo IN ${bank}`,
+          `Saldo OUT ${bank}`
+        ];
+      }else{
+        options=[
+          `Cash IN ${bank}`,
+          `Cash OUT ${bank}`
+        ];
+      }
     }
 
-    return [
-      "None",
-      `Cash IN ${bank}`,
-      `Cash OUT ${bank}`,
-      "Saldo IN",
-      "Saldo OUT",
-      "Saldo IN ATM 1",
-      "Saldo OUT ATM 1",
-      "Saldo IN ATM 2",
-      "Saldo OUT ATM 2"
-    ].map(x=>({value:x,label:x}));
-  };
+    // Menyesuaikan nilai lama agar tetap terpilih saat diedit.
+    let selectedValue=value;
 
-  // Menyesuaikan data lama agar tetap terbaca saat diedit.
-  const normalizeOldValue=(value,sourceId,type)=>{
-    const bank=getBankName(sourceId);
-
-    if(!value||value==="None"||!bank)return value||"";
-
-    if(type==="category"){
-      if(value==="Saldo IN")return `Saldo IN ${bank}`;
-      if(value==="Saldo OUT")return `Saldo OUT ${bank}`;
+    if(bank && type==="category"){
+      if(value==="Saldo IN")selectedValue=`Saldo IN ${bank}`;
+      if(value==="Saldo OUT")selectedValue=`Saldo OUT ${bank}`;
     }
 
-    if(type==="effect"){
+    if(bank && type==="effect"){
       if(value==="Cash In"||value==="Cash IN")
-        return `Cash IN ${bank}`;
+        selectedValue=`Cash IN ${bank}`;
 
       if(value==="Cash Out"||value==="Cash OUT")
-        return `Cash OUT ${bank}`;
+        selectedValue=`Cash OUT ${bank}`;
     }
-
-    return value;
-  };
-
-  const initialCategory=normalizeOldValue(
-    m?.category||"",
-    selectedSourceId,
-    "category"
-  );
-
-  const initialEffect=normalizeOldValue(
-    m?.effect||"",
-    selectedSourceId,
-    "effect"
-  );
-
-  
-  const makeOptionsHTML=(type,value="",sourceId=selectedSourceId)=>{
-    const label=type==="category"?"kategori":"efek";
-    const options=getMappingOptions(sourceId,type);
 
     return `
       <option value="">Pilih ${label}</option>
-      ${options.map(o=>`
-        <option value="${esc(o.value)}"
-          ${o.value===value?"selected":""}>
-          ${esc(o.label)}
+      ${options.map(option=>`
+        <option value="${esc(option)}"
+          ${option===selectedValue?"selected":""}>
+          ${esc(option)}
         </option>
       `).join("")}
     `;
   };
-
 
   openModal(
     id?"Edit Pemetaan":"Tambah Pemetaan IN/OUT",
@@ -645,14 +610,14 @@ function openMapping(id=null){
       <div class="field">
         <label for="category">Kategori</label>
         <select id="category" required>
-          ${makeOptionsHTML("category",initialCategory)}
+          ${makeOptionsHTML("category",m?.category||"")}
         </select>
       </div>
 
       <div class="field">
         <label for="effect">Efek</label>
         <select id="effect" required>
-          ${makeOptionsHTML("effect",initialEffect)}
+          ${makeOptionsHTML("effect",m?.effect||"")}
         </select>
       </div>
 
@@ -673,13 +638,20 @@ function openMapping(id=null){
     }
   );
 
-  // Ketika sumber saldo diganti, pilihan kategori dan efek ikut berubah.
+  // Perbarui pilihan ketika sumber saldo diganti.
   $("source").addEventListener("change",()=>{
     const sourceId=$("source").value;
 
-    $("category").innerHTML=makeOptionsHTML("category","",sourceId);
-    $("effect").innerHTML=makeOptionsHTML("effect","",sourceId);
+    $("category").innerHTML=makeOptionsHTML(
+      "category","",sourceId
+    );
+
+    $("effect").innerHTML=makeOptionsHTML(
+      "effect","",sourceId
+    );
   });
+}
+
 
 } // PENUTUP FUNGSI openMapping()
 
