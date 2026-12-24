@@ -321,33 +321,35 @@
     position:relative;
   }
 
-  .mobile-back{
-    position:absolute;
-    top:20px;
-    right:14px;
-    z-index:10;
+  /* Tombol kembali di pojok kanan header Database */
+@media(max-width:620px){
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
 
+  .topbar .mobile-back{
     display:grid;
     place-items:center;
+    flex:none;
+    position:static;
 
-    width:36px;
-    height:36px;
+    width:40px;
+    height:40px;
     padding:0;
 
     border:0;
     border-radius:0;
     background:transparent;
-    color:var(--navy);
-
-    font-size:0;
     box-shadow:none;
-  }
 
-  .mobile-back::before{
-    content:"☰";
-    font-size:25px;
+    color:var(--navy);
+    font-size:32px;
+    font-weight:900;
     line-height:1;
   }
+}
 
   /* 2. Kecilkan ukuran tulisan deskripsi Tarif Admin */
   #tab-tarif .panel-head p{
@@ -410,6 +412,9 @@
       <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 12 7-12 7L4 10 16 3Z"/><path d="m4 16 12 7 12-7M4 22l12 7 12-7"/></svg></div>
       <div><h1>Database</h1><p>Konfigurasi data dan aturan transaksi</p></div>
     </div>
+    <button type="button" class="mobile-back" data-mobile-back aria-label="Kembali">
+  ←
+</button>
     </header>
 
    <section class="module-menu" id="moduleMenu" aria-label="Pilih modul Database">
@@ -444,7 +449,7 @@
   </nav>
 
   <section id="tab-tarif" class="panel">
-    <div class="panel-head"><button type="button" class="mobile-back" data-mobile-back>← Semua Modul</button><div><h3>Tarif Admin</h3><p>Kelompokkan beberapa rentang nominal di bawah satu jenis transaksi.</p></div><button class="btn btn-primary" id="addTypeBtn">＋ Jenis Transaksi</button></div>
+    <div class="panel-head"><div><h3>Tarif Admin</h3><p>Kelompokkan beberapa rentang nominal di bawah satu jenis transaksi.</p></div><button class="btn btn-primary" id="addTypeBtn">＋ Jenis Transaksi</button></div>
     <div id="tarifStatus" class="status"></div><div id="tarifTable" class="table-wrap"></div>
   </section>
   <section id="tab-bank" class="panel hidden">
