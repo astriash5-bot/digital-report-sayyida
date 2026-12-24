@@ -99,6 +99,10 @@
   place-items:center;
   padding:0;
 }
+  /* Posisi dropdown saat card terbuka */
+#tab-tarif .tarif-card.is-open .expand-trigger{
+  top:8px;
+}
   #tab-tarif .expand-trigger:hover{background:transparent;color:var(--navy2)}
 #tab-tarif .expand-trigger span{display:block;font-size:27px;font-weight:800;line-height:1;transform:translateY(-2px)}
 #tab-tarif .tarif-card-meta{position:absolute;right:25px;bottom:12px;color:#28734d;font-size:11px;font-weight:800}
@@ -139,8 +143,17 @@
 #tab-tarif .range-charge{display:block;margin-top:3px;color:var(--muted);font-size:10px;font-weight:600}
 #tab-tarif .range-list th:last-child,#tab-tarif .range-list td:last-child{width:48px;text-align:right}
 #tab-tarif .range-action-wrap{position:relative;display:inline-flex;justify-content:flex-end}
-#tab-tarif .range-action-trigger{width:32px;height:32px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy);font-size:21px;font-weight:800;line-height:1}
-#tab-tarif .range-action-menu{display:none;position:absolute;right:0;top:36px;z-index:14;min-width:112px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px rgba(23,54,93,.15)}
+#tab-tarif .range-action-trigger{
+  width:32px;
+  height:32px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--navy);
+  font-size:21px;
+  font-weight:800;
+  line-height:1;
+}#tab-tarif .range-action-menu{display:none;position:absolute;right:0;top:36px;z-index:14;min-width:112px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 22px rgba(23,54,93,.15)}
 #tab-tarif .range-action-menu.show{display:grid}
 #tab-tarif .range-action-menu button{border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:7px;color:var(--navy);font-size:12px;font-weight:700}
 #tab-tarif .range-action-menu button.delete{color:var(--red)}
