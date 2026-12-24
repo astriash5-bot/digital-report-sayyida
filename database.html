@@ -531,58 +531,43 @@ const rangeContent=ranges.length?`<table class="range-list"><thead><tr><th>Range
   }
   
 
+
 function openMapping(id=null){
   const m=state.mappings.find(x=>x.id===id);
-  const selectedSourceId=m?.source_balance_id||"";
 
-  // Mengambil nama BANK dari sumber saldo.
-  const getBankName=sourceId=>{
-    const source=state.sources.find(x=>x.id===sourceId);
-    return source?.bank_name?.trim()||"";
-  };
+  // Mengambil seluruh nama bank dari menu Database → Sumber Saldo.
+  const bankNames=[...new Set(
+    state.sources
+      .map(s=>s.bank_name?.trim())
+      .filter(Boolean)
+  )];
 
-  // Pilihan kategori dan efek mengikuti BANK yang dipilih.
-  const makeOptionsHTML=(type,value="",sourceId=selectedSourceId)=>{
-    const bank=getBankName(sourceId);
-    const label=type==="category"?"kategori":"efek";
+  // Membentuk pilihan Kategori dan Efek dari seluruh bank.
+  const categoryOptions=bankNames.flatMap(bank=>[
+    `Saldo IN ${bank}`,
+    `Saldo OUT ${bank}`
+  ]);
 
-    let options=[];
+  const effectOptions=bankNames.flatMap(bank=>[
+    `Cash IN ${bank}`,
+    `Cash OUT ${bank}`
+  ]);
 
-    if(bank){
-      if(type==="category"){
-        options=[
-          `Saldo IN ${bank}`,
-          `Saldo OUT ${bank}`
-        ];
-      }else{
-        options=[
-          `Cash IN ${bank}`,
-          `Cash OUT ${bank}`
-        ];
-      }
-    }
+  // Mempertahankan nilai lama ketika pemetaan diedit.
+  const makeOptionsHTML=(options,value,label)=>{
+    const availableOptions=[...options];
 
-    // Menyesuaikan nilai lama agar tetap terpilih saat diedit.
-    let selectedValue=value;
-
-    if(bank && type==="category"){
-      if(value==="Saldo IN")selectedValue=`Saldo IN ${bank}`;
-      if(value==="Saldo OUT")selectedValue=`Saldo OUT ${bank}`;
-    }
-
-    if(bank && type==="effect"){
-      if(value==="Cash In"||value==="Cash IN")
-        selectedValue=`Cash IN ${bank}`;
-
-      if(value==="Cash Out"||value==="Cash OUT")
-        selectedValue=`Cash OUT ${bank}`;
+    // Jika nilai lama belum ada dalam pilihan baru,
+    // tetap tampilkan agar data lama tidak hilang saat diedit.
+    if(value && !availableOptions.includes(value)){
+      availableOptions.push(value);
     }
 
     return `
       <option value="">Pilih ${label}</option>
-      ${options.map(option=>`
+      ${availableOptions.map(option=>`
         <option value="${esc(option)}"
-          ${option===selectedValue?"selected":""}>
+          ${option===value?"selected":""}>
           ${esc(option)}
         </option>
       `).join("")}
@@ -600,56 +585,52 @@ function openMapping(id=null){
         m?.transaction_type_id||""
       )}
 
-      ${selectField(
-        "Sumber Saldo",
-        "source",
-        [{value:"",label:"— Tidak menggunakan sumber saldo —"},...sourceOptions()],
-        selectedSourceId
-      )}
-
       <div class="field">
         <label for="category">Kategori</label>
         <select id="category" required>
-          ${makeOptionsHTML("category",m?.category||"")}
+          ${makeOptionsHTML(
+            categoryOptions,
+            m?.category||"",
+            "kategori"
+          )}
         </select>
       </div>
 
       <div class="field">
         <label for="effect">Efek</label>
         <select id="effect" required>
-          ${makeOptionsHTML("effect",m?.effect||"")}
+          ${makeOptionsHTML(
+            effectOptions,
+            m?.effect||"",
+            "efek"
+          )}
         </select>
       </div>
 
     </div>`,
     async()=>{
       const transaction_type_id=$("mapType").value;
-      const sourceId=$("source").value;
+
+      const category=$("category").value;
+      const effect=$("effect").value;
 
       if(!transaction_type_id)
         throw Error("Pilih jenis transaksi.");
 
+      if(!category)
+        throw Error("Pilih kategori.");
+
+      if(!effect)
+        throw Error("Pilih efek.");
+
       await save("dr_balance_mappings",id,{
         transaction_type_id,
-        category:$("category").value||null,
-        effect:$("effect").value||null,
-        source_balance_id:sourceId||null
+        category,
+        effect,
+        source_balance_id:null
       });
     }
   );
-
-  // Perbarui pilihan ketika sumber saldo diganti.
-  $("source").addEventListener("change",()=>{
-    const sourceId=$("source").value;
-
-    $("category").innerHTML=makeOptionsHTML(
-      "category","",sourceId
-    );
-
-    $("effect").innerHTML=makeOptionsHTML(
-      "effect","",sourceId
-    );
-  });
 }
 
 
