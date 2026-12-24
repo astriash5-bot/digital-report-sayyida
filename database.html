@@ -675,12 +675,15 @@ function openMapping(id=null){
 
   // Ketika sumber saldo diganti, pilihan kategori dan efek ikut berubah.
   $("source").addEventListener("change",()=>{
-  const sourceId=$("source").value;
+    const sourceId=$("source").value;
 
-  $("category").innerHTML=makeOptionsHTML("category","",sourceId);
-  $("effect").innerHTML=makeOptionsHTML("effect","",sourceId);
-});
-  let activeTab = "tarif";
+    $("category").innerHTML=makeOptionsHTML("category","",sourceId);
+    $("effect").innerHTML=makeOptionsHTML("effect","",sourceId);
+  });
+
+} // PENUTUP FUNGSI openMapping()
+
+let activeTab = "tarif";
   const moduleKeys = ["tarif","bank","sources","mapping"];
   function showMobileMenu(){
     $("moduleMenu").classList.remove("hidden");
