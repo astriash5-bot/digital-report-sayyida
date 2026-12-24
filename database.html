@@ -69,8 +69,8 @@
   align-items:center;
   justify-content:space-between;
   gap:16px;
-  min-height:69px;
-  padding:14px 24px;
+  min-height:46px;
+  padding:8px 24px;
   border-radius:21px;
   cursor:pointer;
 }#tab-tarif .tarif-card-title{min-width:0;margin:0;color:#17365d;font-size:clamp(16px,1.65vw,15px);font-weight:850;letter-spacing:.15px;line-height:1.2;text-transform:uppercase;overflow-wrap:anywhere}
@@ -83,8 +83,22 @@
 #tab-tarif .type-menu button{border:0;background:transparent;text-align:left;padding:9px 11px;border-radius:7px;color:var(--navy);font-size:13px;font-weight:700}
 #tab-tarif .type-menu button:hover{background:#edf3f8}
 #tab-tarif .type-menu button.delete{color:var(--red)}
-#tab-tarif .expand-trigger{position:absolute;top:10px;right:13px;width:30px;height:30px;flex:none;border:0;border-radius:0;background:transparent;color:var(--navy);display:grid;place-items:center;padding:0}
-#tab-tarif .expand-trigger:hover{background:transparent;color:var(--navy2)}
+#tab-tarif .expand-trigger{
+  position:absolute;
+  top:2px;
+  right:13px;
+  width:30px;
+  height:30px;
+  flex:none;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--navy);
+  display:grid;
+  place-items:center;
+  padding:0;
+}
+  #tab-tarif .expand-trigger:hover{background:transparent;color:var(--navy2)}
 #tab-tarif .expand-trigger span{display:block;font-size:27px;font-weight:800;line-height:1;transform:translateY(-2px)}
 #tab-tarif .tarif-card-meta{position:absolute;right:25px;bottom:12px;color:#28734d;font-size:11px;font-weight:800}
 #tab-tarif .tarif-card-body{position:relative;padding:14px 22px 18px;background:#fff;border-radius:0 0 21px 21px}
@@ -140,8 +154,15 @@
   #tab-tarif .tarif-card-body{padding:10px 13px 14px}
   #tab-tarif .tarif-card-controls{gap:5px}
   #tab-tarif .type-menu-trigger{width:30px;height:30px;font-size:21px}
-  #tab-tarif .expand-trigger{top:7px;right:9px;width:28px;height:28px;border:0;border-radius:0;background:transparent}
-  #tab-tarif .expand-trigger span{font-size:23px}
+#tab-tarif .expand-trigger{
+  top:1px;
+  right:9px;
+  width:28px;
+  height:28px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}  #tab-tarif .expand-trigger span{font-size:23px}
   #tab-tarif .range-list th,#tab-tarif .range-list td{padding:8px 5px;font-size:11px}
   #tab-tarif .range-list th{font-size:10px}
   #tab-tarif .range-list th:last-child,#tab-tarif .range-list td:last-child{width:38px}
