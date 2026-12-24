@@ -271,8 +271,7 @@
     if(!state.types.length){host.innerHTML=tableEmpty();return;}
     host.innerHTML=state.types.map(t=>{
       const ranges=state.ranges.filter(r=>r.transaction_type_id===t.id).sort((a,b)=>a.nominal_min-b.nominal_min),open=openTypes.has(t.id);
-      const rangeContent=ranges.length?`<table class="range-list"><thead><tr><th>Range Nominal</th><th>Tarif Admin</th><th></th></tr></thead><tbody>${ranges.map(r=>`<tr><td>${Number(r.nominal_min).toLocaleString("id-ID")} - ${Number(r.nominal_max).toLocaleString("id-ID")}</td><td>${rupiah(r.admin_fee)}<small class="range-charge">Charge ${rupiah(r.charge)}</small></td><td><div class="range-action-wrap"><button type="button" class="range-action-trigger" data-toggle-range-menu="${r.id}" aria-label="Menu range">⋮</button><div class="range-action-menu"><button type="button" data-edit-range="${r.id}">Edit</button><button type="button" class="delete" data-delete-range="${r.id}">Hapus</button></div></div></td></tr>`).join("")}</tbody></table>`:`<div class="range-empty">Belum ada range nominal. Tekan + untuk menambahkan.</div>`;
-      return `<article class="tarif-card ${open?"is-open":""}">
+const rangeContent=ranges.length?`<table class="range-list"><thead><tr><th>Range Nominal</th><th>Tarif Admin</th><th></th></tr></thead><tbody>${ranges.map(r=>`<tr><td>${Number(r.nominal_min).toLocaleString("id-ID")} - ${Number(r.nominal_max).toLocaleString("id-ID")}</td><td>${rupiah(r.admin_fee)}</td><td><div class="range-action-wrap"><button type="button" class="range-action-trigger" data-toggle-range-menu="${r.id}" aria-label="Menu range">⋮</button><div class="range-action-menu"><button type="button" data-edit-range="${r.id}">Edit</button><button type="button" class="delete" data-delete-range="${r.id}">Hapus</button></div></div></td></tr>`).join("")}</tbody></table>`:`<div class="range-empty">Belum ada range nominal. Tekan + untuk menambahkan.</div>`;      return `<article class="tarif-card ${open?"is-open":""}">
         <div class="tarif-card-head" data-expand="${t.id}" role="button" tabindex="0" aria-expanded="${open}">
           <h3 class="tarif-card-title">${esc(t.name)}</h3>
           <div class="tarif-card-controls">
@@ -308,16 +307,43 @@
     const t=state.types.find(x=>x.id===id);
     openModal(id?"Edit Jenis Transaksi":"Tambah Jenis Transaksi",`<div class="form-grid">${field("Nama Jenis Transaksi","typeName",t?.name||"","","Contoh: Tarik Tunai")}</div>`,async()=>{const name=$("typeName").value.trim();if(!name)throw Error("Nama transaksi wajib diisi.");await save("dr_transaction_types",id,{name});});
   }
-  function openRange(typeId,id=null){
-    const r=state.ranges.find(x=>x.id===id);
-    openModal(id?"Edit Range Tarif":"Tambah Range Tarif",`<div class="form-grid">${field("Nominal Minimum (Rp)","min",r?.nominal_min??"","number","1000")}${field("Nominal Maksimum (Rp)","max",r?.nominal_max??"","number","1000000")}${field("Biaya Admin (Rp)","admin",r?.admin_fee??0,"number","3000")}${field("Charge (Rp)","charge",r?.charge??0,"number","0")}</div>`,async()=>{
-      const min=num($("min").value),max=num($("max").value),admin=num($("admin").value),charge=num($("charge").value);
-      if(min<0||max<min)throw Error("Range nominal tidak valid. Nominal maksimum harus sama atau lebih besar dari minimum.");
-      const overlap=state.ranges.some(x=>x.transaction_type_id===typeId&&x.id!==id&&min<=Number(x.nominal_max)&&max>=Number(x.nominal_min));
-      if(overlap)throw Error("Range bertabrakan dengan range lain pada jenis transaksi ini. Periksa batas nominalnya.");
-      await save("dr_admin_ranges",id,{transaction_type_id:typeId,nominal_min:min,nominal_max:max,admin_fee:admin,charge});
-    });
-  }
+ function openRange(typeId,id=null){
+  const r=state.ranges.find(x=>x.id===id);
+
+  openModal(
+    id?"Edit Range Tarif":"Tambah Range Tarif",
+    `<div class="form-grid">
+      ${field("Nominal Minimum (Rp)","min",r?.nominal_min??"","number","1000")}
+      ${field("Nominal Maksimum (Rp)","max",r?.nominal_max??"","number","1000000")}
+      ${field("Biaya Admin (Rp)","admin",r?.admin_fee??0,"number","3000")}
+    </div>`,
+    async()=>{
+      const min=num($("min").value);
+      const max=num($("max").value);
+      const admin=num($("admin").value);
+
+      if(min<0||max<min)
+        throw Error("Range nominal tidak valid. Nominal maksimum harus sama atau lebih besar dari minimum.");
+
+      const overlap=state.ranges.some(x=>
+        x.transaction_type_id===typeId &&
+        x.id!==id &&
+        min<=Number(x.nominal_max) &&
+        max>=Number(x.nominal_min)
+      );
+
+      if(overlap)
+        throw Error("Range bertabrakan dengan range lain pada jenis transaksi ini. Periksa batas nominalnya.");
+
+      await save("dr_admin_ranges",id,{
+        transaction_type_id:typeId,
+        nominal_min:min,
+        nominal_max:max,
+        admin_fee:admin
+      });
+    }
+  );
+}
   function openFee(id=null){
     const f=state.fees.find(x=>x.id===id);
     openModal(id?"Edit Biaya Admin Bank":"Tambah Biaya Admin Bank",`<div class="form-grid">${selectField("Jenis Transaksi","feeType",typeOptions(),f?.transaction_type_id||"")}${field("Biaya Admin Bank (Rp)","feeAmount",f?.bank_fee??0,"number","0")}</div>`,async()=>{
