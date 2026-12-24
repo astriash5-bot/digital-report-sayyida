@@ -38,8 +38,8 @@
   .module-icon svg{width:22px;height:22px}
   .module-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
   .module-copy strong{font-size:14px;color:#172b43;line-height:1.3}
-  .module-copy small{font-size:11px;line-height:1.4;color:#63748a}
-  .module-copy em{font-style:normal;font-size:9px;line-height:1.4;font-weight:800;letter-spacing:.15px;color:var(--navy);margin-top:2px}
+  .module-copy small{font-size:7px;line-height:1.4;color:#63748a}
+  .module-copy em{display:none!important}
   .module-arrow{font-size:25px;line-height:1;color:var(--navy);justify-self:end}
   .tabs{display:none!important}
   .panel{display:none!important}
@@ -72,22 +72,22 @@
     <div class="module-menu-heading"><div><h3>DATABASE / DATA MASTER</h3><p>Pilih bagian yang ingin Anda kelola.</p></div><span class="module-count">4 modul</span></div>
     <button class="module-card" type="button" data-open-module="tarif">
       <span class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2"/></svg></span>
-      <span class="module-copy"><strong>01. Tarif Admin</strong><small>Menentukan biaya admin berdasarkan nominal transaksi.</small><em>JENIS TRANSAKSI · RANGE NOMINAL · BIAYA ADMIN</em></span>
+      <span class="module-copy"><strong>Tarif Admin</strong><small>Menentukan biaya admin berdasarkan nominal transaksi.</small></span>
       <span class="module-arrow">›</span>
     </button>
     <button class="module-card" type="button" data-open-module="bank">
       <span class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m3 9 9-6 9 6H3Zm2 2v8m4-8v8m6-8v8m4-8v8M3 21h18"/></svg></span>
-      <span class="module-copy"><strong>02. Biaya Admin Bank</strong><small>Menentukan potongan bank untuk setiap jenis transaksi.</small><em>JENIS TRANSAKSI · POTONGAN BANK</em></span>
+      <span class="module-copy"><strong>Biaya Admin Bank</strong><small>Menentukan potongan bank untuk setiap jenis transaksi.</small><em>JENIS TRANSAKSI · POTONGAN BANK</em></span>
       <span class="module-arrow">›</span>
     </button>
     <button class="module-card" type="button" data-open-module="sources">
       <span class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M7 15h4"/></svg></span>
-      <span class="module-copy"><strong>03. Sumber Saldo</strong><small>Mengelola rekening dan sumber penyimpanan saldo.</small><em>BANK · NOMOR REKENING · NAMA PEMILIK</em></span>
+      <span class="module-copy"><strong>Sumber Saldo</strong><small>Mengelola rekening dan sumber penyimpanan saldo.</small><em>BANK · NOMOR REKENING · NAMA PEMILIK</em></span>
       <span class="module-arrow">›</span>
     </button>
     <button class="module-card" type="button" data-open-module="mapping">
       <span class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6h4a2 2 0 0 1 2 2v6M14 18h-4a2 2 0 0 1-2-2v-2"/></svg></span>
-      <span class="module-copy"><strong>04. Pemetaan Saldo (IN/OUT)</strong><small>Mengatur arah perubahan saldo dan cash.</small><em>JENIS TRANSAKSI · KATEGORI · EFEK · SUMBER SALDO</em></span>
+      <span class="module-copy"><strong>Pemetaan Saldo (IN/OUT)</strong><small>Mengatur arah perubahan saldo dan cash.</small><em>JENIS TRANSAKSI · KATEGORI · EFEK · SUMBER SALDO</em></span>
       <span class="module-arrow">›</span>
     </button>
   </section>
