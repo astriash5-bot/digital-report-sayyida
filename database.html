@@ -529,13 +529,155 @@ const rangeContent=ranges.length?`<table class="range-list"><thead><tr><th>Range
       await save("dr_balance_sources",id,{bank_name,account_number,account_name});
     });
   }
-  function openMapping(id=null){
-    const m=state.mappings.find(x=>x.id===id);
-    openModal(id?"Edit Pemetaan":"Tambah Pemetaan IN/OUT",`<div class="form-grid">${selectField("Jenis Transaksi","mapType",typeOptions(),m?.transaction_type_id||"")}${selectField("Kategori","category",["None","Saldo IN","Saldo OUT","Saldo IN Mesin","Saldo OUT Mesin","Saldo IN ATM 1","Saldo OUT ATM 1","Saldo IN ATM 2","Saldo OUT ATM 2"].map(x=>({value:x,label:x})),m?.category||"")}${selectField("Efek","effect",["None","Cash In","Cash Out","Saldo IN","Saldo OUT","Saldo IN ATM 1","Saldo OUT ATM 1","Saldo IN ATM 2","Saldo OUT ATM 2"].map(x=>({value:x,label:x})),m?.effect||"")}${selectField("Sumber Saldo","source",[{value:"",label:"— Tidak menggunakan sumber saldo —"},...sourceOptions()],m?.source_balance_id||"")}</div>`,async()=>{
-      const transaction_type_id=$("mapType").value;if(!transaction_type_id)throw Error("Pilih jenis transaksi.");
-      await save("dr_balance_mappings",id,{transaction_type_id,category:$("category").value||null,effect:$("effect").value||null,source_balance_id:$("source").value||null});
-    });
-  }
+  
+function openMapping(id=null){
+  const m=state.mappings.find(x=>x.id===id);
+  const selectedSourceId=m?.source_balance_id||"";
+
+  // Mengambil nama BANK dari sumber saldo yang dipilih.
+  const getBankName=sourceId=>{
+    const source=state.sources.find(x=>x.id===sourceId);
+    return source?.bank_name?.trim()||"";
+  };
+
+  // Membuat pilihan kategori dan efek berdasarkan BANK.
+  const getMappingOptions=(sourceId,type)=>{
+    const bank=getBankName(sourceId);
+
+    if(!bank)return [];
+
+    if(type==="category"){
+      return [
+        "None",
+        `Saldo IN ${bank}`,
+        `Saldo OUT ${bank}`,
+        "Saldo IN Mesin",
+        "Saldo OUT Mesin",
+        "Saldo IN ATM 1",
+        "Saldo OUT ATM 1",
+        "Saldo IN ATM 2",
+        "Saldo OUT ATM 2"
+      ].map(x=>({value:x,label:x}));
+    }
+
+    return [
+      "None",
+      `Cash IN ${bank}`,
+      `Cash OUT ${bank}`,
+      "Saldo IN",
+      "Saldo OUT",
+      "Saldo IN ATM 1",
+      "Saldo OUT ATM 1",
+      "Saldo IN ATM 2",
+      "Saldo OUT ATM 2"
+    ].map(x=>({value:x,label:x}));
+  };
+
+  // Menyesuaikan data lama agar tetap terbaca saat diedit.
+  const normalizeOldValue=(value,sourceId,type)=>{
+    const bank=getBankName(sourceId);
+
+    if(!value||value==="None"||!bank)return value||"";
+
+    if(type==="category"){
+      if(value==="Saldo IN")return `Saldo IN ${bank}`;
+      if(value==="Saldo OUT")return `Saldo OUT ${bank}`;
+    }
+
+    if(type==="effect"){
+      if(value==="Cash In"||value==="Cash IN")
+        return `Cash IN ${bank}`;
+
+      if(value==="Cash Out"||value==="Cash OUT")
+        return `Cash OUT ${bank}`;
+    }
+
+    return value;
+  };
+
+  const initialCategory=normalizeOldValue(
+    m?.category||"",
+    selectedSourceId,
+    "category"
+  );
+
+  const initialEffect=normalizeOldValue(
+    m?.effect||"",
+    selectedSourceId,
+    "effect"
+  );
+
+  const makeOptionsHTML=(type,value="")=>{
+    const label=type==="category"?"kategori":"efek";
+    const options=getMappingOptions($("source").value,type);
+
+    return `
+      <option value="">Pilih ${label}</option>
+      ${options.map(o=>`
+        <option value="${esc(o.value)}"
+          ${o.value===value?"selected":""}>
+          ${esc(o.label)}
+        </option>
+      `).join("")}
+    `;
+  };
+
+  openModal(
+    id?"Edit Pemetaan":"Tambah Pemetaan IN/OUT",
+    `<div class="form-grid">
+
+      ${selectField(
+        "Jenis Transaksi",
+        "mapType",
+        typeOptions(),
+        m?.transaction_type_id||""
+      )}
+
+      ${selectField(
+        "Sumber Saldo",
+        "source",
+        [{value:"",label:"— Tidak menggunakan sumber saldo —"},...sourceOptions()],
+        selectedSourceId
+      )}
+
+      <div class="field">
+        <label for="category">Kategori</label>
+        <select id="category" required>
+          ${makeOptionsHTML("category",initialCategory)}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="effect">Efek</label>
+        <select id="effect" required>
+          ${makeOptionsHTML("effect",initialEffect)}
+        </select>
+      </div>
+
+    </div>`,
+    async()=>{
+      const transaction_type_id=$("mapType").value;
+      const sourceId=$("source").value;
+
+      if(!transaction_type_id)
+        throw Error("Pilih jenis transaksi.");
+
+      await save("dr_balance_mappings",id,{
+        transaction_type_id,
+        category:$("category").value||null,
+        effect:$("effect").value||null,
+        source_balance_id:sourceId||null
+      });
+    }
+  );
+
+  // Ketika sumber saldo diganti, pilihan kategori dan efek ikut berubah.
+  $("source").addEventListener("change",()=>{
+    $("category").innerHTML=makeOptionsHTML("category");
+    $("effect").innerHTML=makeOptionsHTML("effect");
+  });
+}
+
   let activeTab = "tarif";
   const moduleKeys = ["tarif","bank","sources","mapping"];
   function showMobileMenu(){
