@@ -240,6 +240,16 @@
   #tab-tarif .range-list th{font-size:10px}
   #tab-tarif .range-list th:last-child,#tab-tarif .range-list td:last-child{width:38px}
   #tab-tarif .range-action-trigger{width:29px;height:29px}
+    /* Geser titik tiga ke kanan */
+  #tab-tarif .range-action-wrap{
+    transform:translateX(18px);
+  }
+
+  /* Nominal Tarif Admin rata tengah */
+  #tab-tarif .range-list th:nth-child(2),
+  #tab-tarif .range-list td:nth-child(2){
+    text-align:center;
+  }
 }
   
 /* Dropdown aksi Pemetaan IN/OUT agar tidak terpotong */
@@ -422,7 +432,7 @@
     height:30px;
     min-width:30px;
     padding:0;
-    transform:translateY(-5px);
+    transform:translateY(-9px);
   }
 
   .topbar .mobile-back svg{
@@ -585,7 +595,7 @@
     if(!state.types.length){host.innerHTML=tableEmpty();return;}
     host.innerHTML=state.types.map(t=>{
       const ranges=state.ranges.filter(r=>r.transaction_type_id===t.id).sort((a,b)=>a.nominal_min-b.nominal_min),open=openTypes.has(t.id);
-const rangeContent=ranges.length?`<table class="range-list"><thead><tr><th>Range Nominal</th><th>Tarif Admin</th><th></th></tr></thead><tbody>${ranges.map(r=>`<tr><td>${Number(r.nominal_min).toLocaleString("id-ID")} - ${Number(r.nominal_max).toLocaleString("id-ID")}</td><td>${rupiah(r.admin_fee)}</td><td><div class="range-action-wrap"><button type="button" class="range-action-trigger" data-toggle-range-menu="${r.id}" aria-label="Menu range">⋮</button><div class="range-action-menu"><button type="button" data-edit-range="${r.id}">Edit</button><button type="button" class="delete" data-delete-range="${r.id}">Hapus</button></div></div></td></tr>`).join("")}</tbody></table>`:`<div class="range-empty">Belum ada range nominal. Tekan + untuk menambahkan.</div>`;      return `<article class="tarif-card ${open?"is-open":""}">
+const rangeContent=ranges.length?`<table class="range-list"><thead><tr><th>Range Nominal</th><th>Tarif Admin</th><th></th></tr></thead><tbody>${ranges.map(r=>`<tr><td>${Number(r.nominal_min).toLocaleString("id-ID")} - ${Number(r.nominal_max).toLocaleString("id-ID")}</td><td>${Number(r.admin_fee).toLocaleString("id-ID")}</td><td><div class="range-action-wrap"><button type="button" class="range-action-trigger" data-toggle-range-menu="${r.id}" aria-label="Menu range">⋮</button><div class="range-action-menu"><button type="button" data-edit-range="${r.id}">Edit</button><button type="button" class="delete" data-delete-range="${r.id}">Hapus</button></div></div></td></tr>`).join("")}</tbody></table>`:`<div class="range-empty">Belum ada range nominal. Tekan + untuk menambahkan.</div>`;      return `<article class="tarif-card ${open?"is-open":""}">
         <div class="tarif-card-head" data-expand="${t.id}" role="button" tabindex="0" aria-expanded="${open}">
           <h3 class="tarif-card-title">${esc(t.name)}</h3>
           <div class="tarif-card-controls">
