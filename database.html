@@ -22,6 +22,34 @@
 .loading{min-height:65vh;display:grid;place-items:center;color:var(--navy);font-weight:700}.hidden-screen{display:none!important}
 @media(min-width:900px){.page{padding-top:30px}.heading h2{font-size:28px}.panel-head{padding:21px 24px}}
 @media(max-width:620px){.page{padding:15px 12px 105px}.topbar{margin-bottom:18px}.brand h1{font-size:19px}.heading h2{font-size:22px}.panel-head{padding:15px}.panel-head p{max-width:240px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.bottom-nav{bottom:8px;padding:8px 7px}.nav-item{min-width:52px;font-size:10px}.nav-add{width:48px;height:48px}}
+
+/* Mobile Data Master selector: desktop layout remains unchanged. */
+.module-menu{display:none}
+.mobile-back{display:none}
+@media(max-width:620px){
+  .module-menu{display:grid;gap:12px;margin:0 0 18px}
+  .module-menu-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 1px 4px}
+  .module-menu-heading h3{margin:0;color:var(--navy);font-size:15px;letter-spacing:.2px}
+  .module-menu-heading p{margin:4px 0 0;color:var(--muted);font-size:12px}
+  .module-count{flex:none;background:#eaf7ef;color:var(--green);font-size:11px;font-weight:800;padding:6px 10px;border-radius:20px}
+  .module-card{width:100%;display:grid;grid-template-columns:42px minmax(0,1fr) 14px;align-items:center;gap:11px;text-align:left;padding:14px 12px;border:1px solid #dce5ee;border-radius:15px;background:#e8f0f8;color:var(--ink);box-shadow:0 4px 12px rgba(23,54,93,.045)}
+  .module-card:active{transform:scale(.99)}
+  .module-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:11px;background:var(--navy);color:#fff}
+  .module-icon svg{width:22px;height:22px}
+  .module-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+  .module-copy strong{font-size:14px;color:#172b43;line-height:1.3}
+  .module-copy small{font-size:11px;line-height:1.4;color:#63748a}
+  .module-copy em{font-style:normal;font-size:9px;line-height:1.4;font-weight:800;letter-spacing:.15px;color:var(--navy);margin-top:2px}
+  .module-arrow{font-size:25px;line-height:1;color:var(--navy);justify-self:end}
+  .tabs{display:none!important}
+  .panel{display:none!important}
+  .panel.mobile-active{display:block!important}
+  .mobile-back{display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--line);background:#edf3f8;color:var(--navy);border-radius:9px;padding:8px 10px;font-size:11px;font-weight:800;white-space:nowrap}
+  .panel-head{flex-wrap:wrap}
+  .panel-head>div{flex:1 1 150px}
+  .panel-head>.btn{flex:0 0 auto}
+}
+
 </style>
 </head>
 <body>
@@ -177,6 +205,30 @@ document.getElementById("copySetupSql").addEventListener("click", async function
   </header>
 
   <section class="heading"><h2>Data Master</h2><p>Kelola tarif, biaya bank, sumber saldo, dan pemetaan arus keuangan untuk akun Anda.</p></section>
+  <section class="module-menu" id="moduleMenu" aria-label="Pilih modul Database">
+    <div class="module-menu-heading"><div><h3>DATABASE / DATA MASTER</h3><p>Pilih bagian yang ingin Anda kelola.</p></div><span class="module-count">4 modul</span></div>
+    <button class="module-card" type="button" data-open-module="tarif">
+      <span class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2"/></svg></span>
+      <span class="module-copy"><strong>01. Tarif Admin</strong><small>Menentukan biaya admin berdasarkan nominal transaksi.</small><em>JENIS TRANSAKSI · RANGE NOMINAL · BIAYA ADMIN</em></span>
+      <span class="module-arrow">›</span>
+    </button>
+    <button class="module-card" type="button" data-open-module="bank">
+      <span class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m3 9 9-6 9 6H3Zm2 2v8m4-8v8m6-8v8m4-8v8M3 21h18"/></svg></span>
+      <span class="module-copy"><strong>02. Biaya Admin Bank</strong><small>Menentukan potongan bank untuk setiap jenis transaksi.</small><em>JENIS TRANSAKSI · POTONGAN BANK</em></span>
+      <span class="module-arrow">›</span>
+    </button>
+    <button class="module-card" type="button" data-open-module="sources">
+      <span class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M7 15h4"/></svg></span>
+      <span class="module-copy"><strong>03. Sumber Saldo</strong><small>Mengelola rekening dan sumber penyimpanan saldo.</small><em>BANK · NOMOR REKENING · NAMA PEMILIK</em></span>
+      <span class="module-arrow">›</span>
+    </button>
+    <button class="module-card" type="button" data-open-module="mapping">
+      <span class="module-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6h4a2 2 0 0 1 2 2v6M14 18h-4a2 2 0 0 1-2-2v-2"/></svg></span>
+      <span class="module-copy"><strong>04. Pemetaan Saldo (IN/OUT)</strong><small>Mengatur arah perubahan saldo dan cash.</small><em>JENIS TRANSAKSI · KATEGORI · EFEK · SUMBER SALDO</em></span>
+      <span class="module-arrow">›</span>
+    </button>
+  </section>
+
   <nav class="tabs" aria-label="Menu database">
     <button class="tab active" data-tab="tarif">Tarif Admin</button>
     <button class="tab" data-tab="bank">Biaya Admin Bank</button>
@@ -185,19 +237,19 @@ document.getElementById("copySetupSql").addEventListener("click", async function
   </nav>
 
   <section id="tab-tarif" class="panel">
-    <div class="panel-head"><div><h3>Tarif Admin</h3><p>Kelompokkan beberapa rentang nominal di bawah satu jenis transaksi.</p></div><button class="btn btn-primary" id="addTypeBtn">＋ Jenis Transaksi</button></div>
+    <div class="panel-head"><button type="button" class="mobile-back" data-mobile-back>← Semua Modul</button><div><h3>Tarif Admin</h3><p>Kelompokkan beberapa rentang nominal di bawah satu jenis transaksi.</p></div><button class="btn btn-primary" id="addTypeBtn">＋ Jenis Transaksi</button></div>
     <div id="tarifStatus" class="status"></div><div id="tarifTable" class="table-wrap"></div>
   </section>
   <section id="tab-bank" class="panel hidden">
-    <div class="panel-head"><div><h3>Biaya Admin Bank</h3><p>Catat potongan bank atau penyedia layanan untuk setiap transaksi.</p></div><button class="btn btn-primary" id="addBankBtn">＋ Tambah Biaya</button></div>
+    <div class="panel-head"><button type="button" class="mobile-back" data-mobile-back>← Semua Modul</button><div><h3>Biaya Admin Bank</h3><p>Catat potongan bank atau penyedia layanan untuk setiap transaksi.</p></div><button class="btn btn-primary" id="addBankBtn">＋ Tambah Biaya</button></div>
     <div id="bankStatus" class="status"></div><div id="bankTable" class="table-wrap"></div>
   </section>
   <section id="tab-sources" class="panel hidden">
-    <div class="panel-head"><div><h3>Sumber Saldo</h3><p>Daftarkan bank/rekening yang digunakan sebagai sumber atau tujuan saldo.</p></div><button class="btn btn-primary" id="addSourceBtn">＋ Sumber Saldo</button></div>
+    <div class="panel-head"><button type="button" class="mobile-back" data-mobile-back>← Semua Modul</button><div><h3>Sumber Saldo</h3><p>Daftarkan bank/rekening yang digunakan sebagai sumber atau tujuan saldo.</p></div><button class="btn btn-primary" id="addSourceBtn">＋ Sumber Saldo</button></div>
     <div id="sourcesStatus" class="status"></div><div id="sourcesTable" class="table-wrap"></div>
   </section>
   <section id="tab-mapping" class="panel hidden">
-    <div class="panel-head"><div><h3>Pemetaan Saldo IN/OUT</h3><p>Tentukan kategori saldo, efek cash/saldo, dan sumber saldo untuk setiap jenis transaksi.</p></div><button class="btn btn-primary" id="addMappingBtn">＋ Pemetaan</button></div>
+    <div class="panel-head"><button type="button" class="mobile-back" data-mobile-back>← Semua Modul</button><div><h3>Pemetaan Saldo IN/OUT</h3><p>Tentukan kategori saldo, efek cash/saldo, dan sumber saldo untuk setiap jenis transaksi.</p></div><button class="btn btn-primary" id="addMappingBtn">＋ Pemetaan</button></div>
     <div id="mappingStatus" class="status"></div><div id="mappingTable" class="table-wrap"></div>
   </section>
 </main>
@@ -300,7 +352,35 @@ document.getElementById("copySetupSql").addEventListener("click", async function
       await save("dr_balance_mappings",id,{transaction_type_id,category:$("category").value||null,effect:$("effect").value||null,source_balance_id:$("source").value||null});
     });
   }
-  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["tarif","bank","sources","mapping"].forEach(k=>$("tab-"+k).classList.toggle("hidden",k!==b.dataset.tab));}));
+  let activeTab = "tarif";
+  const moduleKeys = ["tarif","bank","sources","mapping"];
+  function showMobileMenu(){
+    $("moduleMenu").classList.remove("hidden");
+    moduleKeys.forEach(k=>$("tab-"+k).classList.remove("mobile-active"));
+  }
+  function showMobileModule(key){
+    activeTab=key;
+    $("moduleMenu").classList.add("hidden");
+    moduleKeys.forEach(k=>$("tab-"+k).classList.toggle("mobile-active",k===key));
+  }
+  function syncResponsiveView(){
+    if(window.matchMedia("(max-width: 620px)").matches){
+      showMobileMenu();
+    }else{
+      $("moduleMenu").classList.add("hidden");
+      moduleKeys.forEach(k=>$("tab-"+k).classList.toggle("hidden",k!==activeTab));
+      document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===activeTab));
+    }
+  }
+  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+    activeTab=b.dataset.tab;
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));
+    moduleKeys.forEach(k=>$("tab-"+k).classList.toggle("hidden",k!==activeTab));
+  }));
+  document.querySelectorAll("[data-open-module]").forEach(b=>b.addEventListener("click",()=>showMobileModule(b.dataset.openModule)));
+  document.querySelectorAll("[data-mobile-back]").forEach(b=>b.addEventListener("click",showMobileMenu));
+  window.addEventListener("resize",()=>{clearTimeout(window.__databaseResizeTimer);window.__databaseResizeTimer=setTimeout(syncResponsiveView,120);});
+  syncResponsiveView();
   $("addTypeBtn").onclick=()=>openType();$("addBankBtn").onclick=()=>openFee();$("addSourceBtn").onclick=()=>openSource();$("addMappingBtn").onclick=()=>openMapping();
   document.addEventListener("click",async e=>{
     const b=e.target.closest("button");if(!b)return;
