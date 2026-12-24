@@ -425,7 +425,8 @@ const rangeContent=ranges.length?`<table class="range-list"><thead><tr><th>Range
     </table>
   `:tableEmpty();
 }
-  function renderMappings(){
+  
+function renderMappings(){
   $("mappingTable").innerHTML=state.mappings.length?`
     <table>
       <thead>
@@ -433,7 +434,6 @@ const rangeContent=ranges.length?`<table class="range-list"><thead><tr><th>Range
           <th>Jenis Transaksi</th>
           <th>Kategori</th>
           <th>Efek</th>
-          <th>Sumber Saldo</th>
           <th style="text-align:right">Aksi</th>
         </tr>
       </thead>
@@ -443,7 +443,6 @@ const rangeContent=ranges.length?`<table class="range-list"><thead><tr><th>Range
             <td class="type-name">${esc(typeName(m.transaction_type_id))}</td>
             <td>${esc(m.category||"—")}</td>
             <td>${esc(m.effect||"—")}</td>
-            <td>${esc(sourceName(m.source_balance_id))}</td>
             <td style="text-align:right">
               <div class="master-action-wrap">
                 <button type="button"
@@ -463,7 +462,8 @@ const rangeContent=ranges.length?`<table class="range-list"><thead><tr><th>Range
     </table>
   `:tableEmpty();
 }
-  function openModal(title,body,onSave,label="Simpan"){
+
+   function openModal(title,body,onSave,label="Simpan"){
     $("modalHost").innerHTML=`<div class="modal-backdrop" id="backdrop"><section class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h3>${title}</h3><button class="close" id="closeModal" aria-label="Tutup">×</button></div><div class="modal-body">${body}<div class="modal-actions"><button class="btn btn-light" id="cancelModal">Batal</button><button class="btn btn-primary" id="saveModal">${label}</button></div></div></section></div>`;
     const close=()=>{$("modalHost").innerHTML="";};$("closeModal").onclick=close;$("cancelModal").onclick=close;$("backdrop").addEventListener("click",e=>{if(e.target.id==="backdrop")close();});
     $("saveModal").onclick=async()=>{const b=$("saveModal");b.disabled=true;b.textContent="Menyimpan...";try{await onSave();close();await loadAll();}catch(e){alert(e.message||String(e));b.disabled=false;b.textContent=label;}};
