@@ -563,6 +563,137 @@
   }
 }
 
+/* CARD DATA MASTER - KHUSUS MOBILE */
+.mobile-data-cards{
+  display:none;
+}
+
+@media(max-width:620px){
+
+  /* Tabel tetap tersedia untuk tampilan PC */
+  #tab-bank .desktop-data-table,
+  #tab-sources .desktop-data-table,
+  #tab-mapping .desktop-data-table{
+    display:none!important;
+  }
+
+  /* Tampilkan card pada mobile */
+  #tab-bank .mobile-data-cards,
+  #tab-sources .mobile-data-cards,
+  #tab-mapping .mobile-data-cards{
+    display:grid;
+    gap:14px;
+    padding:16px 14px 18px;
+  }
+
+  /* Area card */
+  #tab-bank #bankTable,
+  #tab-sources #sourcesTable,
+  #tab-mapping #mappingTable{
+    overflow:visible;
+  }
+
+  .master-mobile-card{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    min-height:82px;
+    padding:17px 48px 17px 20px;
+    border:1px solid #d3e1ec;
+    border-radius:22px;
+    background:linear-gradient(120deg,#dcebf7,#c5dced);
+    box-shadow:0 5px 14px rgba(23,54,93,.055);
+  }
+
+  .master-mobile-content{
+    flex:1;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+  }
+
+  .master-mobile-content>strong{
+    color:#172b43;
+    font-size:16px;
+    font-weight:850;
+    line-height:1.3;
+    overflow-wrap:anywhere;
+  }
+
+  .master-mobile-sub{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:5px;
+    color:#243449;
+    font-size:12px;
+    line-height:1.4;
+  }
+
+  .master-mobile-sub em{
+    font-style:italic;
+  }
+
+  /* Posisi menu titik tiga */
+  .master-mobile-card>.master-action-wrap{
+    position:absolute;
+    top:50%;
+    right:10px;
+    transform:translateY(-50%);
+  }
+
+  .master-mobile-card .master-action-trigger{
+    width:30px;
+    height:36px;
+    padding:0;
+    font-size:23px;
+    font-weight:900;
+  }
+
+  .master-mobile-card .master-action-menu{
+    top:34px;
+    right:0;
+  }
+
+  /* Detail Kategori dan Efek Pemetaan */
+  .mapping-mobile-card{
+    align-items:flex-start;
+    min-height:112px;
+    padding-top:18px;
+    padding-bottom:18px;
+  }
+
+  .mapping-mobile-details{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:2px;
+  }
+
+  .mapping-mobile-details>div{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+
+  .mapping-mobile-details span{
+    color:#53657a;
+    font-size:11px;
+  }
+
+  .mapping-mobile-details em{
+    color:#172b43;
+    font-size:12px;
+    font-weight:800;
+    font-style:italic;
+    overflow-wrap:anywhere;
+  }
+}
+
 
 </style>
 </head>
@@ -688,111 +819,181 @@ const rangeContent=ranges.length?`<table class="range-list"><thead><tr><th>Range
       </article>`;
     }).join("");
   }
-  function renderFees(){
+ 
+function renderFees(){
   $("bankTable").innerHTML=state.fees.length?`
-    <table>
-      <thead>
-        <tr>
-          <th>Jenis Transaksi</th>
-          <th>Biaya Admin Bank</th>
-          <th style="text-align:right">Aksi</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${state.fees.map(f=>`
+    <div class="desktop-data-table">
+      <table>
+        <thead>
           <tr>
-            <td class="type-name">${esc(typeName(f.transaction_type_id))}</td>
-            <td>${rupiah(f.bank_fee)}</td>
-            <td style="text-align:right">
-              <div class="master-action-wrap">
-                <button type="button"
-                  class="master-action-trigger"
-                  data-toggle-master-menu
-                  aria-label="Menu tindakan">⋮</button>
-
-                <div class="master-action-menu">
-                  <button type="button" data-edit-fee="${f.id}">Edit</button>
-                  <button type="button" class="delete" data-delete-fee="${f.id}">Hapus</button>
-                </div>
-              </div>
-            </td>
+            <th>Jenis Transaksi</th>
+            <th>Biaya Admin Bank</th>
+            <th style="text-align:right">Aksi</th>
           </tr>
-        `).join("")}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          ${state.fees.map(f=>`
+            <tr>
+              <td class="type-name">${esc(typeName(f.transaction_type_id))}</td>
+              <td>${rupiah(f.bank_fee)}</td>
+              <td style="text-align:right">
+                <div class="master-action-wrap">
+                  <button type="button" class="master-action-trigger"
+                    data-toggle-master-menu aria-label="Menu tindakan">⋮</button>
+                  <div class="master-action-menu">
+                    <button type="button" data-edit-fee="${f.id}">Edit</button>
+                    <button type="button" class="delete" data-delete-fee="${f.id}">Hapus</button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mobile-data-cards">
+      ${state.fees.map(f=>`
+        <article class="master-mobile-card">
+          <div class="master-mobile-content">
+            <strong>${esc(typeName(f.transaction_type_id))}</strong>
+            <div class="master-mobile-sub">
+              <em>Admin Bank :</em>
+              <span>${Number(f.bank_fee||0).toLocaleString("id-ID")}</span>
+            </div>
+          </div>
+          <div class="master-action-wrap">
+            <button type="button" class="master-action-trigger"
+              data-toggle-master-menu aria-label="Menu tindakan">⋮</button>
+            <div class="master-action-menu">
+              <button type="button" data-edit-fee="${f.id}">Edit</button>
+              <button type="button" class="delete" data-delete-fee="${f.id}">Hapus</button>
+            </div>
+          </div>
+        </article>
+      `).join("")}
+    </div>
   `:tableEmpty();
 }
-  function renderSources(){
+
+function renderSources(){
   $("sourcesTable").innerHTML=state.sources.length?`
-    <table>
-      <thead>
-        <tr>
-          <th>Bank</th>
-          <th>Nomor Rekening</th>
-          <th>Nama Pemilik</th>
-          <th style="text-align:right">Aksi</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${state.sources.map(s=>`
+    <div class="desktop-data-table">
+      <table>
+        <thead>
           <tr>
-            <td class="type-name">${esc(s.bank_name)}</td>
-            <td>${esc(s.account_number)}</td>
-            <td>${esc(s.account_name)}</td>
-            <td style="text-align:right">
-              <div class="master-action-wrap">
-                <button type="button"
-                  class="master-action-trigger"
-                  data-toggle-master-menu
-                  aria-label="Menu tindakan">⋮</button>
-
-                <div class="master-action-menu">
-                  <button type="button" data-edit-source="${s.id}">Edit</button>
-                  <button type="button" class="delete" data-delete-source="${s.id}">Hapus</button>
-                </div>
-              </div>
-            </td>
+            <th>Bank</th>
+            <th>Nomor Rekening</th>
+            <th>Nama Pemilik</th>
+            <th style="text-align:right">Aksi</th>
           </tr>
-        `).join("")}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          ${state.sources.map(s=>`
+            <tr>
+              <td class="type-name">${esc(s.bank_name)}</td>
+              <td>${esc(s.account_number)}</td>
+              <td>${esc(s.account_name)}</td>
+              <td style="text-align:right">
+                <div class="master-action-wrap">
+                  <button type="button" class="master-action-trigger"
+                    data-toggle-master-menu aria-label="Menu tindakan">⋮</button>
+                  <div class="master-action-menu">
+                    <button type="button" data-edit-source="${s.id}">Edit</button>
+                    <button type="button" class="delete" data-delete-source="${s.id}">Hapus</button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mobile-data-cards">
+      ${state.sources.map(s=>`
+        <article class="master-mobile-card">
+          <div class="master-mobile-content">
+            <strong>${esc(s.bank_name)}</strong>
+            <div class="master-mobile-sub">
+              <span>${esc(s.account_number)} / ${esc(s.account_name)}</span>
+            </div>
+          </div>
+          <div class="master-action-wrap">
+            <button type="button" class="master-action-trigger"
+              data-toggle-master-menu aria-label="Menu tindakan">⋮</button>
+            <div class="master-action-menu">
+              <button type="button" data-edit-source="${s.id}">Edit</button>
+              <button type="button" class="delete" data-delete-source="${s.id}">Hapus</button>
+            </div>
+          </div>
+        </article>
+      `).join("")}
+    </div>
   `:tableEmpty();
 }
-  
+
 function renderMappings(){
   $("mappingTable").innerHTML=state.mappings.length?`
-    <table>
-      <thead>
-        <tr>
-          <th>Jenis Transaksi</th>
-          <th>Kategori</th>
-          <th>Efek</th>
-          <th style="text-align:right">Aksi</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${state.mappings.map(m=>`
+    <div class="desktop-data-table">
+      <table>
+        <thead>
           <tr>
-            <td class="type-name">${esc(typeName(m.transaction_type_id))}</td>
-            <td>${esc(m.category||"—")}</td>
-            <td>${esc(m.effect||"—")}</td>
-            <td style="text-align:right">
-              <div class="master-action-wrap">
-                <button type="button"
-                  class="master-action-trigger"
-                  data-toggle-master-menu
-                  aria-label="Menu tindakan">⋮</button>
-
-                <div class="master-action-menu">
-                  <button type="button" data-edit-mapping="${m.id}">Edit</button>
-                  <button type="button" class="delete" data-delete-mapping="${m.id}">Hapus</button>
-                </div>
-              </div>
-            </td>
+            <th>Jenis Transaksi</th>
+            <th>Kategori</th>
+            <th>Efek</th>
+            <th style="text-align:right">Aksi</th>
           </tr>
-        `).join("")}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          ${state.mappings.map(m=>`
+            <tr>
+              <td class="type-name">${esc(typeName(m.transaction_type_id))}</td>
+              <td>${esc(m.category||"—")}</td>
+              <td>${esc(m.effect||"—")}</td>
+              <td style="text-align:right">
+                <div class="master-action-wrap">
+                  <button type="button" class="master-action-trigger"
+                    data-toggle-master-menu aria-label="Menu tindakan">⋮</button>
+                  <div class="master-action-menu">
+                    <button type="button" data-edit-mapping="${m.id}">Edit</button>
+                    <button type="button" class="delete" data-delete-mapping="${m.id}">Hapus</button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mobile-data-cards">
+      ${state.mappings.map(m=>`
+        <article class="master-mobile-card mapping-mobile-card">
+          <div class="master-mobile-content">
+            <strong>${esc(typeName(m.transaction_type_id))}</strong>
+            <div class="mapping-mobile-details">
+              <div>
+                <span>Kategori :</span>
+                <em>${esc(m.category||"—")}</em>
+              </div>
+              <div>
+                <span>Efek :</span>
+                <em>${esc(m.effect||"—")}</em>
+              </div>
+            </div>
+          </div>
+          <div class="master-action-wrap">
+            <button type="button" class="master-action-trigger"
+              data-toggle-master-menu aria-label="Menu tindakan">⋮</button>
+            <div class="master-action-menu">
+              <button type="button" data-edit-mapping="${m.id}">Edit</button>
+              <button type="button" class="delete" data-delete-mapping="${m.id}">Hapus</button>
+            </div>
+          </div>
+        </article>
+      `).join("")}
+    </div>
   `:tableEmpty();
 }
 
