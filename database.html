@@ -895,12 +895,33 @@
       const ranges=state.ranges.filter(r=>r.transaction_type_id===t.id).sort((a,b)=>a.nominal_min-b.nominal_min),open=openTypes.has(t.id);
 const rangeContent=ranges.length?`<table class="range-list"><thead><tr><th>Range Nominal</th><th>Tarif Admin</th><th></th></tr></thead><tbody>${ranges.map(r=>`<tr><td>${Number(r.nominal_min).toLocaleString("id-ID")} - ${Number(r.nominal_max).toLocaleString("id-ID")}</td><td>${Number(r.admin_fee).toLocaleString("id-ID")}</td><td><div class="range-action-wrap"><button type="button" class="range-action-trigger" data-toggle-range-menu="${r.id}" aria-label="Menu range">⋮</button><div class="range-action-menu"><button type="button" data-edit-range="${r.id}">Edit</button><button type="button" class="delete" data-delete-range="${r.id}">Hapus</button></div></div></td></tr>`).join("")}</tbody></table>`:`<div class="range-empty">Belum ada range nominal. Tekan + untuk menambahkan.</div>`;      return `<article class="tarif-card ${open?"is-open":""}">
         <div class="tarif-card-head" data-expand="${t.id}" role="button" tabindex="0" aria-expanded="${open}">
-          <h3 class="tarif-card-title">${esc(t.name)}</h3>
-          <div class="tarif-card-controls">
-            <button type="button" class="expand-trigger" data-expand="${t.id}" aria-label="${open?"Tutup":"Buka"} rincian ${esc(t.name)}" aria-expanded="${open}"><span>${open?"⌃":"⌄"}</span></button>
-          </div>
-          <span class="tarif-card-meta">${ranges.length} Range</span>
-        </div>
+  <h3 class="tarif-card-title">${esc(t.name)}</h3>
+
+  <div class="tarif-card-controls">
+    <div class="type-menu-wrap">
+      <button
+        type="button"
+        class="type-menu-trigger"
+        aria-label="Menu jenis transaksi"
+        title="Edit atau hapus jenis transaksi"
+      >⋮</button>
+
+      <div class="type-menu">
+        <button type="button" data-edit-type="${t.id}">Edit</button>
+        <button type="button" class="delete" data-delete-type="${t.id}">Hapus</button>
+      </div>
+    </div>
+
+    <button type="button" class="expand-trigger"
+      data-expand="${t.id}"
+      aria-label="${open?"Tutup":"Buka"} rincian ${esc(t.name)}"
+      aria-expanded="${open}">
+      <span>${open?"⌃":"⌄"}</span>
+    </button>
+  </div>
+
+  <span class="tarif-card-meta">${ranges.length} Range</span>
+</div>
         ${open?`<div class="tarif-card-body"><div class="range-head"><button type="button" class="add-range-icon" data-add-range="${t.id}" aria-label="Tambah range" title="Tambah range">+</button></div>${rangeContent}</div>`:""}
       </article>`;
     }).join("");
@@ -1303,6 +1324,54 @@ function showMobileModule(key){
   window.addEventListener("resize",()=>{clearTimeout(window.__databaseResizeTimer);window.__databaseResizeTimer=setTimeout(syncResponsiveView,120);});
   syncResponsiveView();
   $("addTypeBtn").onclick=()=>openType();$("addBankBtn").onclick=()=>openFee();$("addSourceBtn").onclick=()=>openSource();$("addMappingBtn").onclick=()=>openMapping();
+ // TAMBAHAN: LONG PRESS 2 DETIK UNTUK MENU JENIS TRANSAKSI
+let typeLongPressTimer = null;
+let typeLongPressTriggered = false;
+let typeLongPressHead = null;
+
+document.addEventListener("pointerdown", e => {
+  const head = e.target.closest(".tarif-card-head");
+
+  if (!head || e.target.closest("button")) return;
+
+  typeLongPressHead = head;
+  typeLongPressTriggered = false;
+
+  clearTimeout(typeLongPressTimer);
+
+  typeLongPressTimer = setTimeout(() => {
+    const menu = typeLongPressHead?.querySelector(".type-menu");
+
+    if (!menu) return;
+
+    document.querySelectorAll("#tab-tarif .type-menu.show")
+      .forEach(item => item.classList.remove("show"));
+
+    menu.classList.add("show");
+    typeLongPressTriggered = true;
+  }, 2000);
+});
+
+document.addEventListener("pointerup", () => {
+  clearTimeout(typeLongPressTimer);
+});
+
+document.addEventListener("pointercancel", () => {
+  clearTimeout(typeLongPressTimer);
+  typeLongPressTriggered = false;
+});
+
+// Cegah klik setelah long press agar card tidak ikut membuka/menutup.
+document.addEventListener("click", e => {
+  if (
+    typeLongPressTriggered &&
+    e.target.closest(".tarif-card-head")
+  ) {
+    e.preventDefault();
+    e.stopPropagation();
+    typeLongPressTriggered = false;
+  }
+}, true);
   document.addEventListener("click",async e=>{
     const cardHead=e.target.closest(".tarif-card-head");
     if(cardHead && !e.target.closest("button")){
