@@ -168,7 +168,36 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidd
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
 
-  </style>
+  
+/* Wadah konten halaman internal; navbar tetap berada di Dashboard. */
+.database-frame-wrap{
+  display:none;
+  width:100%;
+  min-height:calc(100vh - 100px);
+  margin:0 auto;
+  padding:0 0 110px;
+}
+.database-frame-wrap:not(.hidden){display:block}
+.database-frame-wrap iframe{
+  display:block;
+  width:100%;
+  height:calc(100vh - 100px);
+  min-height:620px;
+  border:0;
+  background:transparent;
+}
+@media(max-width:620px){
+  .database-frame-wrap{
+    min-height:calc(100vh - 85px);
+    padding-bottom:90px;
+  }
+  .database-frame-wrap iframe{
+    height:calc(100vh - 85px);
+    min-height:560px;
+  }
+}
+
+</style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -259,6 +288,16 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidd
     </section>
   </main>
 
+  <!-- Area konten Database. Navbar tetap dimiliki Dashboard. -->
+  <section id="databaseFrameWrap" class="database-frame-wrap hidden" aria-label="Halaman Database">
+    <iframe
+      id="databaseFrame"
+      title="Database Digital Report"
+      loading="eager"
+      src="about:blank"
+    ></iframe>
+  </section>
+
   <nav id="bottomNav" class="bottom-nav-wrap hidden" aria-label="Navigasi utama">
     <div class="bottom-nav">
       <a class="nav-item active" href="dashboard.html" aria-label="Home">
@@ -327,10 +366,77 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidd
     monthlyRevenue: []
   };
 
+  const ACTIVE_VIEW_KEY = "sayyida-active-view";
+
+  function setActiveView(view, updateAddress = true) {
+    const activeView = view === "database" ? "database" : "home";
+    const showDatabase = activeView === "database";
+
+    $("dashboardApp").classList.toggle("hidden", showDatabase);
+    $("databaseFrameWrap").classList.toggle("hidden", !showDatabase);
+
+    if (showDatabase) {
+      const frame = $("databaseFrame");
+      if (!frame.dataset.loaded) {
+        frame.src = "database.html?embedded=1";
+        frame.dataset.loaded = "true";
+      }
+    }
+
+    document.querySelectorAll("#bottomNav .nav-item").forEach(item => {
+      const isHome = item.getAttribute("href") === "dashboard.html";
+      const isDatabase = item.getAttribute("href") === "database.html";
+      item.classList.toggle("active",
+        (activeView === "home" && isHome) ||
+        (activeView === "database" && isDatabase)
+      );
+    });
+
+    try { localStorage.setItem(ACTIVE_VIEW_KEY, activeView); } catch (_) {}
+
+    if (updateAddress) {
+      const nextUrl = activeView === "database"
+        ? "dashboard.html?view=database"
+        : "dashboard.html";
+      history.replaceState({ view: activeView }, "", nextUrl);
+    }
+  }
+
+  function bindMainNavigation() {
+    $("bottomNav").addEventListener("click", event => {
+      const link = event.target.closest("a.nav-item");
+      if (!link) return;
+
+      const href = link.getAttribute("href");
+      if (href === "dashboard.html") {
+        event.preventDefault();
+        setActiveView("home");
+      } else if (href === "database.html") {
+        event.preventDefault();
+        setActiveView("database");
+      }
+      // Menu lain tetap memakai tujuan link aslinya saat halamannya tersedia.
+    });
+
+    window.addEventListener("popstate", () => {
+      const fromAddress = new URLSearchParams(location.search).get("view");
+      setActiveView(fromAddress === "database" ? "database" : "home", false);
+    });
+  }
+
   function showApp() {
     $("loadingScreen").classList.add("hidden");
-    $("dashboardApp").classList.remove("hidden");
     $("bottomNav").classList.remove("hidden");
+    bindMainNavigation();
+
+    let requestedView = new URLSearchParams(location.search).get("view");
+    if (requestedView !== "database") {
+      try {
+        requestedView = localStorage.getItem(ACTIVE_VIEW_KEY);
+      } catch (_) {}
+    }
+
+    setActiveView(requestedView === "database" ? "database" : "home", false);
   }
 
   function formatRupiah(value) {
