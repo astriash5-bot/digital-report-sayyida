@@ -1332,6 +1332,7 @@ function showMobileModule(key){
   window.addEventListener("resize",()=>{clearTimeout(window.__databaseResizeTimer);window.__databaseResizeTimer=setTimeout(syncResponsiveView,120);});
   syncResponsiveView();
   $("addTypeBtn").onclick=()=>openType();$("addBankBtn").onclick=()=>openFee();$("addSourceBtn").onclick=()=>openSource();$("addMappingBtn").onclick=()=>openMapping();
+
 // MENU EDIT/HAPUS JENIS TRANSAKSI
 // Long press 2 detik atau double click.
 
@@ -1376,31 +1377,89 @@ document.addEventListener("pointercancel", () => {
   clearTimeout(typeLongPressTimer);
   suppressTypeCardClick = false;
 });
-const cardHead=e.target.closest(".tarif-card-head");
 
-if(cardHead && !e.target.closest("button")){
+// EVENT KLIK UTAMA
+document.addEventListener("click", async e => {
 
-  // Abaikan klik yang berasal dari long press.
-  if(suppressTypeCardClick){
-    suppressTypeCardClick=false;
+  const cardHead = e.target.closest(".tarif-card-head");
+
+  if (cardHead && !e.target.closest("button")) {
+
+    if (suppressTypeCardClick) {
+      suppressTypeCardClick = false;
+      return;
+    }
+
+    const id = cardHead.dataset.expand;
+
+    if (typeClickTimer) {
+      clearTimeout(typeClickTimer);
+      typeClickTimer = null;
+
+      showTypeActionMenu(cardHead);
+      return;
+    }
+
+    typeClickTimer = setTimeout(() => {
+      if (id) {
+        openTypes.has(id)
+          ? openTypes.delete(id)
+          : openTypes.add(id);
+
+        renderTarif();
+      }
+
+      typeClickTimer = null;
+    }, 300);
+
     return;
   }
 
-  const id=cardHead.dataset.expand;
-
-  // Jika sudah ada klik pertama dan terjadi klik kedua,
-  // batalkan pembukaan card dan tampilkan menu Edit/Hapus.
-  if(typeClickTimer){
-    clearTimeout(typeClickTimer);
-    typeClickTimer=null;
-
-    showTypeActionMenu(cardHead);
-    return;
+  if (!e.target.closest(".type-menu-wrap")) {
+    document.querySelectorAll("#tab-tarif .type-menu.show")
+      .forEach(x => x.classList.remove("show"));
   }
 
-  // Tunggu sebentar untuk memastikan bukan double click.
-  typeClickTimer=setTimeout(()=>{
-    if(id){
+  if (!e.target.closest(".master-action-wrap")) {
+    document.querySelectorAll(".master-action-menu.show")
+      .forEach(x => x.classList.remove("show"));
+  }
+
+  if (!e.target.closest(".range-action-wrap")) {
+    document.querySelectorAll("#tab-tarif .range-action-menu.show")
+      .forEach(x => x.classList.remove("show"));
+  }
+
+  const b = e.target.closest("button");
+  if (!b) return;
+
+  try {
+    if (b.hasAttribute("data-toggle-master-menu")) {
+      const menu = b.parentElement.querySelector(".master-action-menu");
+
+      document.querySelectorAll(
+        ".master-action-menu.show, #tab-tarif .range-action-menu.show"
+      ).forEach(x => {
+        if (x !== menu) x.classList.remove("show");
+      });
+
+      menu.classList.toggle("show");
+    }
+
+    else if (b.dataset.toggleRangeMenu) {
+      const menu = b.parentElement.querySelector(".range-action-menu");
+
+      document.querySelectorAll(
+        "#tab-tarif .type-menu.show, #tab-tarif .range-action-menu.show"
+      ).forEach(x => {
+        if (x !== menu) x.classList.remove("show");
+      });
+
+      menu.classList.toggle("show");
+    }
+
+    else if (b.dataset.expand) {
+      const id = b.dataset.expand;
       openTypes.has(id)
         ? openTypes.delete(id)
         : openTypes.add(id);
@@ -1408,50 +1467,77 @@ if(cardHead && !e.target.closest("button")){
       renderTarif();
     }
 
-    typeClickTimer=null;
-  },300);
+    else if (b.dataset.editType) {
+      document.querySelectorAll("#tab-tarif .type-menu.show")
+        .forEach(x => x.classList.remove("show"));
 
-  return;
-}
-    if(!e.target.closest(".type-menu-wrap"))document.querySelectorAll("#tab-tarif .type-menu.show").forEach(x=>x.classList.remove("show"));
-    // Tutup dropdown aksi jika klik di luar menu.
-if(!e.target.closest(".master-action-wrap")){
-  document.querySelectorAll(".master-action-menu.show")
-    .forEach(x=>x.classList.remove("show"));
-}
-    if(!e.target.closest(".range-action-wrap"))document.querySelectorAll("#tab-tarif .range-action-menu.show").forEach(x=>x.classList.remove("show"));
-    const b=e.target.closest("button");if(!b)return;
-    try{
-      if(b.hasAttribute("data-toggle-master-menu")){
-        const menu=b.parentElement.querySelector(".master-action-menu");
+      openType(b.dataset.editType);
+    }
 
-        document.querySelectorAll(
-          ".master-action-menu.show, #tab-tarif .range-action-menu.show"
-        ).forEach(x=>{
-          if(x!==menu)x.classList.remove("show");
-        });
+    else if (b.dataset.deleteType) {
+      const id = b.dataset.deleteType;
 
-        menu.classList.toggle("show");
+      if (
+        state.ranges.some(x => x.transaction_type_id === id) ||
+        state.fees.some(x => x.transaction_type_id === id) ||
+        state.mappings.some(x => x.transaction_type_id === id)
+      ) {
+        alert("Jenis transaksi masih dipakai pada Tarif Admin, Biaya Admin Bank, atau Pemetaan IN/OUT. Hapus atau pindahkan keterkaitannya terlebih dahulu.");
+        return;
       }
-      else if(b.dataset.toggleRangeMenu){
-        const menu=b.parentElement.querySelector(".range-action-menu");
-        document.querySelectorAll("#tab-tarif .type-menu.show,#tab-tarif .range-action-menu.show").forEach(x=>{if(x!==menu)x.classList.remove("show");});
-        menu.classList.toggle("show");
+
+      await remove("dr_transaction_types", id);
+    }
+
+    else if (b.dataset.addRange) {
+      openRange(b.dataset.addRange);
+    }
+
+    else if (b.dataset.editRange) {
+      const r = state.ranges.find(x => x.id === b.dataset.editRange);
+      openRange(r.transaction_type_id, r.id);
+    }
+
+    else if (b.dataset.deleteRange) {
+      await remove("dr_admin_ranges", b.dataset.deleteRange);
+    }
+
+    else if (b.dataset.editFee) {
+      openFee(b.dataset.editFee);
+    }
+
+    else if (b.dataset.deleteFee) {
+      await remove("dr_bank_fees", b.dataset.deleteFee);
+    }
+
+    else if (b.dataset.editSource) {
+      openSource(b.dataset.editSource);
+    }
+
+    else if (b.dataset.deleteSource) {
+      const id = b.dataset.deleteSource;
+
+      if (state.mappings.some(x => x.source_balance_id === id)) {
+        alert("Sumber saldo masih digunakan dalam pemetaan. Ubah pemetaannya terlebih dahulu sebelum menghapus sumber saldo ini.");
+        return;
       }
-      else if(b.dataset.expand){const id=b.dataset.expand;openTypes.has(id)?openTypes.delete(id):openTypes.add(id);renderTarif();}
-      else if(b.dataset.editType){document.querySelectorAll("#tab-tarif .type-menu.show").forEach(x=>x.classList.remove("show"));openType(b.dataset.editType);}
-      else if(b.dataset.deleteType){const id=b.dataset.deleteType;if(state.ranges.some(x=>x.transaction_type_id===id)||state.fees.some(x=>x.transaction_type_id===id)||state.mappings.some(x=>x.transaction_type_id===id)){alert("Jenis transaksi masih dipakai pada Tarif Admin, Biaya Admin Bank, atau Pemetaan IN/OUT. Hapus atau pindahkan keterkaitannya terlebih dahulu.");return;}await remove("dr_transaction_types",id);}
-      else if(b.dataset.addRange)openRange(b.dataset.addRange);
-      else if(b.dataset.editRange){const r=state.ranges.find(x=>x.id===b.dataset.editRange);openRange(r.transaction_type_id,r.id);}
-      else if(b.dataset.deleteRange)await remove("dr_admin_ranges",b.dataset.deleteRange);
-      else if(b.dataset.editFee)openFee(b.dataset.editFee);
-      else if(b.dataset.deleteFee)await remove("dr_bank_fees",b.dataset.deleteFee);
-      else if(b.dataset.editSource)openSource(b.dataset.editSource);
-      else if(b.dataset.deleteSource){const id=b.dataset.deleteSource;if(state.mappings.some(x=>x.source_balance_id===id)){alert("Sumber saldo masih digunakan dalam pemetaan. Ubah pemetaannya terlebih dahulu sebelum menghapus sumber saldo ini.");return;}await remove("dr_balance_sources",id);}
-      else if(b.dataset.editMapping)openMapping(b.dataset.editMapping);
-      else if(b.dataset.deleteMapping)await remove("dr_balance_mappings",b.dataset.deleteMapping);
-    }catch(err){alert(err.message||String(err));}
-  });
+
+      await remove("dr_balance_sources", id);
+    }
+
+    else if (b.dataset.editMapping) {
+      openMapping(b.dataset.editMapping);
+    }
+
+    else if (b.dataset.deleteMapping) {
+      await remove("dr_balance_mappings", b.dataset.deleteMapping);
+    }
+
+  } catch (err) {
+    alert(err.message || String(err));
+  }
+});
+
   document.addEventListener("keydown",e=>{
     const head=e.target.closest(".tarif-card-head");
     if(head && !e.target.closest("button") && (e.key==="Enter"||e.key===" ")){e.preventDefault();const id=head.dataset.expand; if(id){openTypes.has(id)?openTypes.delete(id):openTypes.add(id);renderTarif();}}
