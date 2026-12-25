@@ -981,6 +981,11 @@
   }
 }
 
+
+/* Saat Database dibuka dari kerangka Dashboard, gunakan navbar milik Dashboard. */
+body.embedded-in-shell #bottomNav{display:none!important}
+body.embedded-in-shell .page{padding-bottom:28px}
+
 </style>
 </head>
 <body>
@@ -1104,6 +1109,9 @@
 <script>
 (() => {
   "use strict";
+  if (window.self !== window.top) {
+    document.body.classList.add("embedded-in-shell");
+  }
   const SUPABASE_URL = "https://ojhbnkrfftuenuykbcjw.supabase.co";
   const SUPABASE_KEY = "sb_publishable_9ISi_pq6CvNSRQIQSTnqUg_2ARV_aQ9";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
