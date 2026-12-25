@@ -78,10 +78,14 @@
 #tab-tarif .tarif-card-controls{display:flex;align-items:flex-start;gap:8px;flex:none}
 #tab-tarif .type-menu-wrap{
   position:absolute;
-  top:50%;
-  right:48px;
-  transform:translateY(-50%);
+  top:42px;
+  right:12px;
   z-index:100;
+}
+
+#tab-tarif .type-menu{
+  top:0;
+  right:0;
 }
 #tab-tarif .type-menu-trigger{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--navy);font-size:23px;font-weight:850;line-height:1;display:grid;place-items:center}
 #tab-tarif .type-menu-trigger:hover{background:#edf3f8}
@@ -1323,13 +1327,11 @@ function showMobileModule(key){
   window.addEventListener("resize",()=>{clearTimeout(window.__databaseResizeTimer);window.__databaseResizeTimer=setTimeout(syncResponsiveView,120);});
   syncResponsiveView();
   $("addTypeBtn").onclick=()=>openType();$("addBankBtn").onclick=()=>openFee();$("addSourceBtn").onclick=()=>openSource();$("addMappingBtn").onclick=()=>openMapping();
- // MENU EDIT/HAPUS JENIS TRANSAKSI
-// Muncul hanya melalui long press 2 detik atau double click.
+// MENU EDIT/HAPUS JENIS TRANSAKSI
+// Long press 2 detik atau double click.
 
 let typeLongPressTimer = null;
-let typeLongPressTriggered = false;
-let lastTypeTapTime = 0;
-let lastTypeTapId = null;
+let typeClickTimer = null;
 let suppressTypeCardClick = false;
 
 function showTypeActionMenu(head) {
@@ -1344,36 +1346,19 @@ function showTypeActionMenu(head) {
   menu.classList.add("show");
 }
 
+// LONG PRESS 2 DETIK
 document.addEventListener("pointerdown", e => {
   const head = e.target.closest(".tarif-card-head");
 
   if (!head || e.target.closest("button")) return;
 
-  const id = head.dataset.expand;
-  const now = Date.now();
-
   clearTimeout(typeLongPressTimer);
-  typeLongPressTriggered = false;
 
-  // Double click pada card.
-  if (
-    id === lastTypeTapId &&
-    now - lastTypeTapTime <= 350
-  ) {
-    showTypeActionMenu(head);
-    suppressTypeCardClick = true;
-    lastTypeTapTime = 0;
-    lastTypeTapId = null;
-    return;
-  }
-
-  lastTypeTapTime = now;
-  lastTypeTapId = id;
-
-  // Long press selama 2 detik.
   typeLongPressTimer = setTimeout(() => {
+    clearTimeout(typeClickTimer);
+    typeClickTimer = null;
+
     showTypeActionMenu(head);
-    typeLongPressTriggered = true;
     suppressTypeCardClick = true;
   }, 2000);
 });
@@ -1384,30 +1369,45 @@ document.addEventListener("pointerup", () => {
 
 document.addEventListener("pointercancel", () => {
   clearTimeout(typeLongPressTimer);
-  typeLongPressTriggered = false;
   suppressTypeCardClick = false;
 });
+const cardHead=e.target.closest(".tarif-card-head");
 
-// Cegah klik pemicu ikut membuka/menutup accordion.
-document.addEventListener("click", e => {
-  if (
-    suppressTypeCardClick &&
-    e.target.closest(".tarif-card-head") &&
-    !e.target.closest(".type-menu button")
-  ) {
-    e.preventDefault();
-    e.stopPropagation();
-    suppressTypeCardClick = false;
-    typeLongPressTriggered = false;
+if(cardHead && !e.target.closest("button")){
+
+  // Abaikan klik yang berasal dari long press.
+  if(suppressTypeCardClick){
+    suppressTypeCardClick=false;
+    return;
   }
-}, true);
-  document.addEventListener("click",async e=>{
-    const cardHead=e.target.closest(".tarif-card-head");
-    if(cardHead && !e.target.closest("button")){
-      const id=cardHead.querySelector("[data-expand]")?.dataset.expand || cardHead.dataset.expand;
-      if(id){openTypes.has(id)?openTypes.delete(id):openTypes.add(id);renderTarif();}
-      return;
+
+  const id=cardHead.dataset.expand;
+
+  // Jika sudah ada klik pertama dan terjadi klik kedua,
+  // batalkan pembukaan card dan tampilkan menu Edit/Hapus.
+  if(typeClickTimer){
+    clearTimeout(typeClickTimer);
+    typeClickTimer=null;
+
+    showTypeActionMenu(cardHead);
+    return;
+  }
+
+  // Tunggu sebentar untuk memastikan bukan double click.
+  typeClickTimer=setTimeout(()=>{
+    if(id){
+      openTypes.has(id)
+        ? openTypes.delete(id)
+        : openTypes.add(id);
+
+      renderTarif();
     }
+
+    typeClickTimer=null;
+  },300);
+
+  return;
+}
     if(!e.target.closest(".type-menu-wrap"))document.querySelectorAll("#tab-tarif .type-menu.show").forEach(x=>x.classList.remove("show"));
     // Tutup dropdown aksi jika klik di luar menu.
 if(!e.target.closest(".master-action-wrap")){
