@@ -994,6 +994,46 @@ body.embedded-in-shell .page{padding-bottom:28px}
     padding-right:2.7vw;
   }
 }
+  .modal-head h3{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.modal-copy-trigger{
+  width:32px;
+  height:32px;
+  display:inline-grid;
+  place-items:center;
+  border:0;
+  border-radius:8px;
+  background:#edf3f8;
+  color:var(--navy);
+  vertical-align:middle;
+}
+
+.modal-copy-trigger:hover{
+  background:#dce9f5;
+}
+
+.range-copy-options{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.range-copy-options button{
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#edf3f8;
+  color:var(--navy);
+  font-weight:800;
+}
+
+.range-copy-options button:hover{
+  background:#dce9f5;
+}
 
 </style>
 </head>
@@ -1155,9 +1195,8 @@ host.innerHTML=[...state.types].sort((a,b)=>
 ).map(t=>{
   const ranges=state.ranges.filter(r=>r.transaction_type_id===t.id).sort((a,b)=>a.nominal_min-b.nominal_min),open=openTypes.has(t.id);
 const rangeContent=ranges.length?`<table class="range-list"><thead><tr><th>Range Nominal</th><th>Tarif Admin</th><th></th></tr></thead><tbody>${ranges.map(r=>`<tr><td>${Number(r.nominal_min).toLocaleString("id-ID")} - ${Number(r.nominal_max).toLocaleString("id-ID")}</td><td>${Number(r.admin_fee).toLocaleString("id-ID")}</td><td><div class="range-action-wrap"><button type="button" class="range-action-trigger" data-toggle-range-menu="${r.id}" aria-label="Menu range">⋮</button><div class="range-action-menu"><button type="button" data-edit-range="${r.id}">Edit</button>
-<button type="button" data-copy-range="${r.id}">Salin</button>
-<button type="button" class="delete" data-delete-range="${r.id}">Hapus</button></td></tr>`).join("")}</tbody></table>`:`<div class="range-empty">Belum ada range nominal. Tekan + untuk menambahkan.</div>`;      return `<article class="tarif-card ${open?"is-open":""}">
-        <div class="tarif-card-head" data-expand="${t.id}" role="button" tabindex="0" aria-expanded="${open}">
+<button type="button" class="delete" data-delete-range="${r.id}">Hapus</button></div></div></td></tr>`).join("")}</tbody></table>`:`<div class="range-empty">Belum ada range nominal. Tekan + untuk menambahkan.</div>`;
+  <div class="tarif-card-head" data-expand="${t.id}" role="button" tabindex="0" aria-expanded="${open}">
   <h3 class="tarif-card-title">${esc(t.name)}</h3>
 
  <div class="tarif-card-controls">
@@ -1379,7 +1418,21 @@ function renderMappings(){
   const r=state.ranges.find(x=>x.id===id);
 
   openModal(
-    id?"Edit Range Tarif":"Tambah Range Tarif",
+    id
+      ? "Edit Range Tarif"
+      : `Tambah Range Tarif
+        <button type="button"
+          class="modal-copy-trigger"
+          data-open-range-copy="${typeId}"
+          title="Salin range tarif"
+          aria-label="Salin range tarif">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none"
+            stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="8" width="13" height="13" rx="2"></rect>
+            <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path>
+          </svg>
+        </button>`,
     `<div class="form-grid">
       ${field("Nominal Minimum (Rp)","min",r?.nominal_min??"","number","1000")}
       ${field("Nominal Maksimum (Rp)","max",r?.nominal_max??"","number","1000000")}
@@ -1412,19 +1465,8 @@ function renderMappings(){
     }
   );
 }
-  function openCopyRange(id){
-  const r = state.ranges.find(x => x.id === id);
-  if(!r) return;
-
-  const targets = typeOptions().filter(
-    t => t.value !== r.transaction_type_id
-  );
-
-  if(!targets.length){
-    alert("Belum ada jenis transaksi lain untuk tujuan salinan.");
-    return;
-  }
-
+  
+  
   openModal(
     "Salin Range Tarif",
     `
@@ -1466,6 +1508,122 @@ function renderMappings(){
         admin_fee: r.admin_fee
       });
     }
+  );
+}
+  function openRangeCopyChoice(targetTypeId){
+  openModal(
+    "Salin Range Tarif",
+    `
+      <div class="range-copy-options">
+        <button type="button"
+          data-copy-range-group="transfer"
+          data-copy-target="${targetTypeId}">
+          Transfer
+        </button>
+
+        <button type="button"
+          data-copy-range-group="tarik"
+          data-copy-target="${targetTypeId}">
+          Tarik
+        </button>
+      </div>
+    `,
+    async()=>{}
+  );
+
+  document.querySelector("#modalHost .modal-actions")
+    ?.classList.add("hidden");
+}
+
+
+async function copyRangeFromGroup(targetTypeId,group){
+
+  const isInGroup = mapping => {
+    if(group==="transfer"){
+      return String(mapping.category||"")
+        .trim()
+        .toLowerCase()
+        .startsWith("saldo out");
+    }
+
+    if(group==="tarik"){
+      return String(mapping.effect||"")
+        .trim()
+        .toLowerCase()==="cash out";
+    }
+
+    return false;
+  };
+
+  const targetMapping = state.mappings.find(
+    m=>m.transaction_type_id===targetTypeId
+  );
+
+  if(!targetMapping || !isInGroup(targetMapping)){
+    throw Error(
+      "Card tujuan tidak termasuk kelompok "+(group==="transfer"?"Transfer":"Tarik")+"."
+    );
+  }
+
+  const source = state.types
+    .filter(t=>t.id!==targetTypeId)
+    .filter(t=>{
+      const mapping=state.mappings.find(
+        m=>m.transaction_type_id===t.id
+      );
+
+      return mapping && isInGroup(mapping);
+    })
+    .map(t=>({
+      type:t,
+      ranges:state.ranges
+        .filter(r=>r.transaction_type_id===t.id)
+        .sort((a,b)=>Number(a.nominal_min)-Number(b.nominal_min))
+    }))
+    .find(item=>item.ranges.length>0);
+
+  if(!source){
+    throw Error(
+      "Belum ada card dalam kelompok "+(group==="transfer"?"Transfer":"Tarik")+" yang memiliki range."
+    );
+  }
+
+  const targetRanges=state.ranges.filter(
+    r=>r.transaction_type_id===targetTypeId
+  );
+
+  const copiedRanges=source.ranges.map(r=>({
+    transaction_type_id:targetTypeId,
+    nominal_min:r.nominal_min,
+    nominal_max:r.nominal_max,
+    admin_fee:r.admin_fee
+  }));
+
+  const overlap=copiedRanges.some(copy=>
+    targetRanges.some(existing=>
+      Number(copy.nominal_min)<=Number(existing.nominal_max) &&
+      Number(copy.nominal_max)>=Number(existing.nominal_min)
+    )
+  );
+
+  if(overlap){
+    throw Error(
+      "Range tidak bisa disalin karena bertabrakan dengan range yang sudah ada di card tujuan."
+    );
+  }
+
+  const {error}=await db
+    .from("dr_admin_ranges")
+    .insert(copiedRanges);
+
+  if(error) throw error;
+
+  await loadAll();
+
+  alert(
+    "Berhasil menyalin "+copiedRanges.length+
+    " range dari kelompok "+(group==="transfer"?"Transfer":"Tarik")+
+    " ke "+typeName(targetTypeId)+"."
   );
 }
   function openFee(id=null){
@@ -1777,6 +1935,18 @@ document.addEventListener("click", async e => {
   if (!b) return;
 
   try {
+    if(b.dataset.openRangeCopy){
+  openRangeCopyChoice(b.dataset.openRangeCopy);
+}
+
+else if(b.dataset.copyRangeGroup){
+  const targetId=b.dataset.copyTarget;
+  const group=b.dataset.copyRangeGroup;
+
+  $("modalHost").innerHTML="";
+
+  await copyRangeFromGroup(targetId,group);
+}
     if (b.hasAttribute("data-toggle-master-menu")) {
       const menu = b.parentElement.querySelector(".master-action-menu");
 
@@ -1840,9 +2010,7 @@ document.addEventListener("click", async e => {
       const r = state.ranges.find(x => x.id === b.dataset.editRange);
       openRange(r.transaction_type_id, r.id);
     }
-      else if (b.dataset.copyRange) {
-  openCopyRange(b.dataset.copyRange);
-}
+     
 
     else if (b.dataset.deleteRange) {
       await remove("dr_admin_ranges", b.dataset.deleteRange);
