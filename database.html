@@ -1466,50 +1466,6 @@ function renderMappings(){
   );
 }
   
-  
-  openModal(
-    "Salin Range Tarif",
-    `
-      <div class="form-grid">
-        ${selectField(
-          "Salin ke Jenis Transaksi",
-          "copyTargetType",
-          targets,
-          ""
-        )}
-      </div>
-      <p class="muted" style="font-size:12px;margin-top:10px">
-        Range nominal dan tarif admin akan disalin tanpa mengubah data asli.
-      </p>
-    `,
-    async()=>{
-      const targetId = $("copyTargetType").value;
-
-      if(!targetId){
-        throw Error("Pilih jenis transaksi tujuan.");
-      }
-
-      const overlap = state.ranges.some(x =>
-        x.transaction_type_id === targetId &&
-        Number(r.nominal_min) <= Number(x.nominal_max) &&
-        Number(r.nominal_max) >= Number(x.nominal_min)
-      );
-
-      if(overlap){
-        throw Error(
-          "Range bertabrakan dengan range yang sudah ada pada jenis transaksi tujuan."
-        );
-      }
-
-      await save("dr_admin_ranges", null, {
-        transaction_type_id: targetId,
-        nominal_min: r.nominal_min,
-        nominal_max: r.nominal_max,
-        admin_fee: r.admin_fee
-      });
-    }
-  );
-}
   function openRangeCopyChoice(targetTypeId){
   openModal(
     "Salin Range Tarif",
