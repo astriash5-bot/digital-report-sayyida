@@ -985,6 +985,15 @@
 /* Saat Database dibuka dari kerangka Dashboard, gunakan navbar milik Dashboard. */
 body.embedded-in-shell #bottomNav{display:none!important}
 body.embedded-in-shell .page{padding-bottom:28px}
+/* SAMAKAN LEBAR KONTEN DATABASE DENGAN NAVBAR DASHBOARD */
+@media(min-width:700px){
+  body.embedded-in-shell .page{
+    width:100%;
+    max-width:none;
+    padding-left:2.7vw;
+    padding-right:2.7vw;
+  }
+}
 
 </style>
 </head>
