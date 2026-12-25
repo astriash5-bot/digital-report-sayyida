@@ -735,6 +735,51 @@
     background:#fff;
   }
 }
+  
+/* FIX DROPDOWN EDIT/HAPUS TARIF ADMIN - MOBILE */
+@media(max-width:620px){
+
+  #tab-tarif,
+  #tab-tarif #tarifTable,
+  #tab-tarif .tarif-card,
+  #tab-tarif .tarif-card-body{
+    overflow:visible!important;
+  }
+
+  #tab-tarif .tarif-card{
+    position:relative;
+  }
+
+  #tab-tarif .range-action-wrap{
+    position:relative;
+    z-index:40;
+  }
+
+  #tab-tarif .range-action-menu{
+    position:absolute;
+    right:0;
+    top:36px;
+    z-index:100;
+  }
+
+  #tab-tarif .range-action-wrap:has(.range-action-menu.show){
+    z-index:101;
+  }
+
+  #tab-tarif .type-menu-wrap{
+    position:relative;
+    z-index:40;
+  }
+
+  #tab-tarif .type-menu{
+    z-index:100;
+  }
+
+  #tab-tarif .type-menu-wrap:has(.type-menu.show){
+    z-index:101;
+  }
+}
+
 
 </style>
 </head>
