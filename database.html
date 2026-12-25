@@ -76,7 +76,13 @@
 }
 #tab-tarif .tarif-card-title{min-width:0;margin:0;color:#17365d;font-size:clamp(16px,1.65vw,15px);font-weight:850;letter-spacing:.15px;line-height:1.2;text-transform:uppercase;overflow-wrap:anywhere}
 #tab-tarif .tarif-card-controls{display:flex;align-items:flex-start;gap:8px;flex:none}
-#tab-tarif .type-menu-wrap{position:relative;display:flex;align-items:center}
+#tab-tarif .type-menu-wrap{
+  position:absolute;
+  top:50%;
+  right:48px;
+  transform:translateY(-50%);
+  z-index:100;
+}
 #tab-tarif .type-menu-trigger{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--navy);font-size:23px;font-weight:850;line-height:1;display:grid;place-items:center}
 #tab-tarif .type-menu-trigger:hover{background:#edf3f8}
 #tab-tarif .type-menu{display:none;position:absolute;right:0;top:42px;z-index:15;min-width:132px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 8px 24px rgba(23,54,93,.16)}
@@ -897,28 +903,21 @@ const rangeContent=ranges.length?`<table class="range-list"><thead><tr><th>Range
         <div class="tarif-card-head" data-expand="${t.id}" role="button" tabindex="0" aria-expanded="${open}">
   <h3 class="tarif-card-title">${esc(t.name)}</h3>
 
-  <div class="tarif-card-controls">
-    <div class="type-menu-wrap">
-      <button
-        type="button"
-        class="type-menu-trigger"
-        aria-label="Menu jenis transaksi"
-        title="Edit atau hapus jenis transaksi"
-      >⋮</button>
-
-      <div class="type-menu">
-        <button type="button" data-edit-type="${t.id}">Edit</button>
-        <button type="button" class="delete" data-delete-type="${t.id}">Hapus</button>
-      </div>
+ <div class="tarif-card-controls">
+  <div class="type-menu-wrap">
+    <div class="type-menu">
+      <button type="button" data-edit-type="${t.id}">Edit</button>
+      <button type="button" class="delete" data-delete-type="${t.id}">Hapus</button>
     </div>
-
-    <button type="button" class="expand-trigger"
-      data-expand="${t.id}"
-      aria-label="${open?"Tutup":"Buka"} rincian ${esc(t.name)}"
-      aria-expanded="${open}">
-      <span>${open?"⌃":"⌄"}</span>
-    </button>
   </div>
+
+  <button type="button" class="expand-trigger"
+    data-expand="${t.id}"
+    aria-label="${open?"Tutup":"Buka"} rincian ${esc(t.name)}"
+    aria-expanded="${open}">
+    <span>${open?"⌃":"⌄"}</span>
+  </button>
+</div>
 
   <span class="tarif-card-meta">${ranges.length} Range</span>
 </div>
@@ -1324,31 +1323,58 @@ function showMobileModule(key){
   window.addEventListener("resize",()=>{clearTimeout(window.__databaseResizeTimer);window.__databaseResizeTimer=setTimeout(syncResponsiveView,120);});
   syncResponsiveView();
   $("addTypeBtn").onclick=()=>openType();$("addBankBtn").onclick=()=>openFee();$("addSourceBtn").onclick=()=>openSource();$("addMappingBtn").onclick=()=>openMapping();
- // TAMBAHAN: LONG PRESS 2 DETIK UNTUK MENU JENIS TRANSAKSI
+ // MENU EDIT/HAPUS JENIS TRANSAKSI
+// Muncul hanya melalui long press 2 detik atau double click.
+
 let typeLongPressTimer = null;
 let typeLongPressTriggered = false;
-let typeLongPressHead = null;
+let lastTypeTapTime = 0;
+let lastTypeTapId = null;
+let suppressTypeCardClick = false;
+
+function showTypeActionMenu(head) {
+  if (!head) return;
+
+  const menu = head.querySelector(".type-menu");
+  if (!menu) return;
+
+  document.querySelectorAll("#tab-tarif .type-menu.show")
+    .forEach(item => item.classList.remove("show"));
+
+  menu.classList.add("show");
+}
 
 document.addEventListener("pointerdown", e => {
   const head = e.target.closest(".tarif-card-head");
 
   if (!head || e.target.closest("button")) return;
 
-  typeLongPressHead = head;
-  typeLongPressTriggered = false;
+  const id = head.dataset.expand;
+  const now = Date.now();
 
   clearTimeout(typeLongPressTimer);
+  typeLongPressTriggered = false;
 
+  // Double click pada card.
+  if (
+    id === lastTypeTapId &&
+    now - lastTypeTapTime <= 350
+  ) {
+    showTypeActionMenu(head);
+    suppressTypeCardClick = true;
+    lastTypeTapTime = 0;
+    lastTypeTapId = null;
+    return;
+  }
+
+  lastTypeTapTime = now;
+  lastTypeTapId = id;
+
+  // Long press selama 2 detik.
   typeLongPressTimer = setTimeout(() => {
-    const menu = typeLongPressHead?.querySelector(".type-menu");
-
-    if (!menu) return;
-
-    document.querySelectorAll("#tab-tarif .type-menu.show")
-      .forEach(item => item.classList.remove("show"));
-
-    menu.classList.add("show");
+    showTypeActionMenu(head);
     typeLongPressTriggered = true;
+    suppressTypeCardClick = true;
   }, 2000);
 });
 
@@ -1359,16 +1385,19 @@ document.addEventListener("pointerup", () => {
 document.addEventListener("pointercancel", () => {
   clearTimeout(typeLongPressTimer);
   typeLongPressTriggered = false;
+  suppressTypeCardClick = false;
 });
 
-// Cegah klik setelah long press agar card tidak ikut membuka/menutup.
+// Cegah klik pemicu ikut membuka/menutup accordion.
 document.addEventListener("click", e => {
   if (
-    typeLongPressTriggered &&
-    e.target.closest(".tarif-card-head")
+    suppressTypeCardClick &&
+    e.target.closest(".tarif-card-head") &&
+    !e.target.closest(".type-menu button")
   ) {
     e.preventDefault();
     e.stopPropagation();
+    suppressTypeCardClick = false;
     typeLongPressTriggered = false;
   }
 }, true);
