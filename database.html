@@ -694,6 +694,47 @@
   }
 }
 
+/* FIX DROPDOWN EDIT/HAPUS CARD - MOBILE */
+@media(max-width:620px){
+
+  /* Izinkan dropdown keluar dari batas panel */
+  #tab-bank,
+  #tab-sources,
+  #tab-mapping{
+    overflow:visible!important;
+  }
+
+  /* Hilangkan pembatas overflow area tabel */
+  #bankTable,
+  #sourcesTable,
+  #mappingTable{
+    overflow:visible!important;
+  }
+
+  /* Card tetap bisa menampilkan dropdown di luar batasnya */
+  .master-mobile-card{
+    overflow:visible!important;
+  }
+
+  /* Pastikan card aktif berada di lapisan paling atas */
+  .master-mobile-card:has(.master-action-menu.show){
+    z-index:30;
+  }
+
+  .master-mobile-card .master-action-wrap{
+    position:absolute;
+    z-index:35;
+  }
+
+  .master-mobile-card .master-action-menu{
+    position:absolute;
+    right:0;
+    top:38px;
+    z-index:100;
+    min-width:115px;
+    background:#fff;
+  }
+}
 
 </style>
 </head>
