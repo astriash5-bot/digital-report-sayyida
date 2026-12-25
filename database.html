@@ -789,14 +789,19 @@
     z-index:101;
   }
 
-  #tab-tarif .type-menu-wrap{
-    position:relative;
-    z-index:40;
-  }
+ #tab-tarif .type-menu-wrap{
+  position:absolute;
+  top:65%;
+  right:12px;
+  transform:translateY(-50%);
+  z-index:40;
+}
 
-  #tab-tarif .type-menu{
-    z-index:100;
-  }
+ #tab-tarif .type-menu{
+  top:0;
+  right:0;
+  z-index:100;
+}
 
   #tab-tarif .type-menu-wrap:has(.type-menu.show){
     z-index:101;
