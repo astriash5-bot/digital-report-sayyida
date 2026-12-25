@@ -809,6 +809,178 @@
 }
 
 
+/* BOTTOM NAV - SAMAKAN DENGAN DASHBOARD */
+.bottom-nav-wrap{
+  position:fixed;
+  z-index:30;
+  bottom:0;
+  left:0;
+  right:0;
+  padding:0 10px max(9px,env(safe-area-inset-bottom));
+  pointer-events:none;
+}
+
+.bottom-nav{
+  pointer-events:auto;
+  position:relative;
+  width:min(100%,560px);
+  height:79px;
+  margin:0 auto;
+  background:rgba(255,255,255,.96);
+  backdrop-filter:blur(18px);
+  border:1px solid rgba(225,226,244,.9);
+  border-radius:25px 25px 0 0;
+  box-shadow:0 -8px 28px rgba(45,48,100,.09);
+  display:grid;
+  grid-template-columns:1fr 1fr 1.12fr 1fr 1fr;
+  align-items:end;
+  padding:8px 5px;
+}
+
+.nav-item{
+  position:relative;
+  height:57px;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  color:#777c8e;
+  text-decoration:none;
+  font-size:10px;
+  font-weight:650;
+}
+
+.nav-item svg{
+  width:21px;
+  height:21px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.nav-item.active{color:#17365d}
+
+.nav-item.active:before{
+  content:"";
+  position:absolute;
+  width:48px;
+  height:43px;
+  border-radius:15px;
+  background:#e6eef7;
+  z-index:-1;
+}
+
+.nav-add{
+  height:79px;
+  align-self:start;
+  margin-top:-36px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+  gap:4px;
+  color:#17365d;
+  font-size:10px;
+  font-weight:800;
+  text-decoration:none;
+}
+
+.nav-add-button{
+  width:62px;
+  height:62px;
+  border:4px solid #fff;
+  border-radius:50%;
+  background:linear-gradient(145deg,#315f8d,#17365d);
+  color:#fff;
+  display:grid;
+  place-items:center;
+  box-shadow:0 8px 20px rgba(23,54,93,.25);
+}
+
+.nav-add-button svg{
+  width:30px;
+  height:30px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2.4;
+  stroke-linecap:round;
+}
+
+.nav-add>span:last-child{display:none}
+
+@media(min-width:700px){
+  .bottom-nav-wrap{
+    padding-left:2.7vw;
+    padding-right:2.7vw;
+    padding-bottom:12px;
+  }
+
+  .bottom-nav{
+    width:100%;
+    max-width:none;
+  }
+}
+
+@media(min-width:900px){
+  .bottom-nav{
+    height:88px;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    align-items:center;
+    padding:8px 5%;
+  }
+
+  .nav-item{
+    height:58px;
+    flex-direction:row;
+    justify-content:center;
+    align-items:center;
+    gap:11px;
+    font-size:15px;
+  }
+
+  .nav-item svg{
+    width:26px;
+    height:26px;
+  }
+
+  .nav-item.active:before{
+    width:125px;
+    height:58px;
+    border-radius:18px;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+  }
+
+  .bottom-nav>.nav-item:nth-child(1)::after,
+  .bottom-nav>.nav-item:nth-child(2)::after,
+  .bottom-nav>.nav-item:nth-child(4)::after{
+    content:"";
+    position:absolute;
+    right:0;
+    top:50%;
+    transform:translateY(-50%);
+    height:28px;
+    border-right:1px solid #dce6f0;
+  }
+
+  .nav-add{
+    height:80px;
+    margin-top:0;
+    align-self:center;
+    justify-content:center;
+  }
+
+  .nav-add-button{
+    width:70px;
+    height:70px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -881,13 +1053,52 @@
   </section>
 </main>
 
-<nav class="bottom-nav hidden" id="bottomNav" aria-label="Navigasi utama">
-  <a class="nav-item" href="dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg>Home</a>
-  <a class="nav-item active" href="database.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg>Database</a>
-  <a class="nav-add" href="dashboard.html#add" aria-label="Tambah transaksi">+</a>
-  <a class="nav-item" href="dashboard.html#report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20V11m5 9V5m5 15v-8m5 8V3"/></svg>Report</a>
-  <a class="nav-item" href="dashboard.html#loan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 12 4 8l4-4m8 8 4 4-4 4M4 8h12a4 4 0 0 1 4 4m-16 4h12a4 4 0 0 0 4-4"/></svg>Loan</a>
+
+<nav id="bottomNav" class="bottom-nav-wrap hidden" aria-label="Navigasi utama">
+  <div class="bottom-nav">
+
+    <a class="nav-item" href="dashboard.html" aria-label="Home">
+      <svg viewBox="0 0 24 24">
+        <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/>
+      </svg>
+      <span>Home</span>
+    </a>
+
+    <a class="nav-item active" href="database.html" aria-label="Database">
+      <svg viewBox="0 0 24 24">
+        <ellipse cx="12" cy="5" rx="8" ry="3"/>
+        <path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/>
+      </svg>
+      <span>Database</span>
+    </a>
+
+    <a class="nav-add" href="#" aria-label="Tambah Transaksi">
+      <span class="nav-add-button">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </span>
+      <span>Tambah Transaksi</span>
+    </a>
+
+    <a class="nav-item" href="#" aria-label="Report">
+      <svg viewBox="0 0 24 24">
+        <path d="M4 20V12M10 20V7M16 20V3M22 20V10"/>
+      </svg>
+      <span>Report</span>
+    </a>
+
+    <a class="nav-item" href="#" aria-label="Loan">
+      <svg viewBox="0 0 24 24">
+        <path d="M16 11 8 5 3 9l5 5 3-2 5 4 5-5-5-4Z"/>
+        <path d="m8 14 3 3M11 12l4 4M14 10l4 4"/>
+      </svg>
+      <span>Loan</span>
+    </a>
+
+  </div>
 </nav>
+
 
 <div id="modalHost"></div>
 <script>
