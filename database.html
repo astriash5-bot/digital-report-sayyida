@@ -1299,52 +1299,94 @@ function openMapping(id=null){
 
 
 // PENUTUP FUNGSI openMapping()
+const moduleKeys = ["tarif", "bank", "sources", "mapping"];
+const MODULE_STORAGE_KEY = "databaseActiveModule";
 
 let activeTab = "tarif";
-  const moduleKeys = ["tarif","bank","sources","mapping"];
- 
+
 function showMobileMenu(){
+  localStorage.setItem(MODULE_STORAGE_KEY, "menu");
+
   $("moduleMenu").classList.remove("hidden");
 
-  // Sembunyikan tombol kembali saat daftar modul tampil.
   document.querySelector(".topbar .mobile-back")
     ?.classList.add("hidden");
 
-  moduleKeys.forEach(k=>
-    $("tab-"+k).classList.remove("mobile-active")
+  moduleKeys.forEach(k =>
+    $("tab-" + k).classList.remove("mobile-active")
   );
 }
 
 function showMobileModule(key){
-  activeTab=key;
+  if (!moduleKeys.includes(key)) return;
+
+  activeTab = key;
+  localStorage.setItem(MODULE_STORAGE_KEY, key);
+
   $("moduleMenu").classList.add("hidden");
 
-  // Tampilkan tombol kembali hanya saat modul dibuka.
   document.querySelector(".topbar .mobile-back")
     ?.classList.remove("hidden");
 
-  moduleKeys.forEach(k=>
-    $("tab-"+k).classList.toggle("mobile-active",k===key)
+  moduleKeys.forEach(k =>
+    $("tab-" + k).classList.toggle("mobile-active", k === key)
   );
 }
 
-  function syncResponsiveView(){
-    if(window.matchMedia("(max-width: 620px)").matches){
+function syncResponsiveView(){
+  const savedModule = localStorage.getItem(MODULE_STORAGE_KEY);
+
+  if (window.matchMedia("(max-width: 620px)").matches){
+
+    if (moduleKeys.includes(savedModule)){
+      showMobileModule(savedModule);
+    } else {
       showMobileMenu();
-    }else{
-      $("moduleMenu").classList.add("hidden");
-      moduleKeys.forEach(k=>$("tab-"+k).classList.toggle("hidden",k!==activeTab));
-      document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===activeTab));
     }
+
+  } else {
+
+    if (moduleKeys.includes(savedModule)){
+      activeTab = savedModule;
+    }
+
+    $("moduleMenu").classList.add("hidden");
+
+    moduleKeys.forEach(k =>
+      $("tab-" + k).classList.toggle("hidden", k !== activeTab)
+    );
+
+    document.querySelectorAll(".tab").forEach(b =>
+      b.classList.toggle("active", b.dataset.tab === activeTab)
+    );
   }
-  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
-    activeTab=b.dataset.tab;
-    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));
-    moduleKeys.forEach(k=>$("tab-"+k).classList.toggle("hidden",k!==activeTab));
-  }));
-  document.querySelectorAll("[data-open-module]").forEach(b=>b.addEventListener("click",()=>showMobileModule(b.dataset.openModule)));
-  document.querySelectorAll("[data-mobile-back]").forEach(b=>b.addEventListener("click",showMobileMenu));
-  window.addEventListener("resize",()=>{clearTimeout(window.__databaseResizeTimer);window.__databaseResizeTimer=setTimeout(syncResponsiveView,120);});
+}
+
+document.querySelectorAll(".tab").forEach(b =>
+  b.addEventListener("click", () => {
+    activeTab = b.dataset.tab;
+    localStorage.setItem(MODULE_STORAGE_KEY, activeTab);
+
+    document.querySelectorAll(".tab").forEach(x =>
+      x.classList.toggle("active", x === b)
+    );
+
+    moduleKeys.forEach(k =>
+      $("tab-" + k).classList.toggle("hidden", k !== activeTab)
+    );
+  })
+);
+
+document.querySelectorAll("[data-open-module]").forEach(b =>
+  b.addEventListener("click", () =>
+    showMobileModule(b.dataset.openModule)
+  )
+);
+
+document.querySelectorAll("[data-mobile-back]").forEach(b =>
+  b.addEventListener("click", showMobileMenu)
+);
+window.addEventListener("resize",()=>{clearTimeout(window.__databaseResizeTimer);window.__databaseResizeTimer=setTimeout(syncResponsiveView,120);});
   syncResponsiveView();
   $("addTypeBtn").onclick=()=>openType();$("addBankBtn").onclick=()=>openFee();$("addSourceBtn").onclick=()=>openSource();$("addMappingBtn").onclick=()=>openMapping();
 
