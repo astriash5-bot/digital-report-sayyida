@@ -1197,10 +1197,7 @@ function openMapping(id=null){
     `Saldo OUT ${bank}`
   ]);
 
-  const effectOptions=bankNames.flatMap(bank=>[
-    `Cash IN ${bank}`,
-    `Cash OUT ${bank}`
-  ]);
+  const effectOptions = ["Cash IN", "Cash OUT"];
 
   // Mempertahankan nilai lama ketika pemetaan diedit.
   const makeOptionsHTML=(options,value,label)=>{
