@@ -38,7 +38,70 @@ const $=id=>document.getElementById(id);let master={types:[],ranges:[],fees:[]};
 const rupiah=n=>'Rp '+Number(n||0).toLocaleString('id-ID');const parseNominal=v=>Number(String(v).replace(/\D/g,''))||0;
 function message(text,type='info'){const el=$('formMessage');el.textContent=text;el.className='message show '+type;}
 function updateCosts(){const typeId=$('transactionType').value;const nominal=parseNominal($('transactionNominal').value);const range=master.ranges.find(r=>r.transaction_type_id===typeId&&nominal>=Number(r.nominal_min)&&nominal<=Number(r.nominal_max));const fee=master.fees.find(f=>f.transaction_type_id===typeId);$('adminValue').textContent=rupiah(range?.admin_fee||0);$('bankFeeValue').textContent=rupiah(fee?.bank_fee||0);}
-async function init(){const {data:{session},error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;if(!session){location.replace('index.html');return;}const specs=[['types','dr_transaction_types','name'],['ranges','dr_admin_ranges','nominal_min'],['fees','dr_bank_fees','bank_fee']];for(const [key,table,order] of specs){const {data,error}=await db.from(table).select('*').order(order,{ascending:true});if(error)throw error;master[key]=data||[];}const select=$('transactionType');select.innerHTML='<option value="">Pilih jenis transaksi</option>'+master.types.map(t=>`<option value="${t.id}">${String(t.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</option>`).join('');if(!master.types.length)message('Jenis transaksi belum tersedia. Tambahkan terlebih dahulu melalui menu Database.');}
+async function init(){
+  // Periksa sesi login
+  const {
+    data: { session },
+    error: sessionError
+  } = await db.auth.getSession();
+
+  if(sessionError) throw sessionError;
+
+  if(!session){
+    location.replace('index.html');
+    return;
+  }
+
+  // Ambil JENIS TRANSAKSI dari Database > Tarif Admin
+  const { data: types, error: typeError } = await db
+    .from('dr_transaction_types')
+    .select('id, name')
+    .order('name', { ascending: true });
+
+  if(typeError) throw typeError;
+
+  master.types = types || [];
+
+  // Isi dropdown
+  const select = $('transactionType');
+
+  select.innerHTML = '<option value="">Pilih jenis transaksi</option>';
+
+  master.types.forEach(t => {
+    const option = document.createElement('option');
+
+    option.value = t.id;
+    option.textContent = t.name;
+
+    select.appendChild(option);
+  });
+
+  // Jika belum ada jenis transaksi
+  if(master.types.length === 0){
+    select.innerHTML = '<option value="">Belum ada jenis transaksi</option>';
+  }
+
+  // Ambil data tarif admin
+  const { data: ranges, error: rangeError } = await db
+    .from('dr_admin_ranges')
+    .select('*');
+
+  if(!rangeError){
+    master.ranges = ranges || [];
+  }
+
+  // Ambil data potongan bank
+  const { data: fees, error: feeError } = await db
+    .from('dr_bank_fees')
+    .select('*');
+
+  if(!feeError){
+    master.fees = fees || [];
+  }
+
+  // Perbarui perhitungan
+  updateCosts();
+}
 $('transactionType').addEventListener('change',updateCosts);$('transactionNominal').addEventListener('input',e=>{const n=parseNominal(e.target.value);e.target.value=n?n.toLocaleString('id-ID'):'';updateCosts();});
 $('transactionForm').addEventListener('submit',e=>{e.preventDefault();message('Form dan perhitungan otomatis sudah siap. Penyimpanan transaksi belum dihubungkan karena struktur tabel transaksi belum ada pada database yang tersedia.','info');});
 init().catch(err=>message('Gagal memuat data Database: '+(err.message||err),'error'));
