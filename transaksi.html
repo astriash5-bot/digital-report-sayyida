@@ -52,32 +52,35 @@ async function init(){
       return;
     }
 
-    // Mengikuti query loadAll() pada database.html
-    const { data: types, error: typeError } = await db
-      .from('dr_transaction_types')
-      .select('*')
-      .order('name', { ascending: true });
+    // Ambil seluruh Jenis Transaksi milik akun yang sedang login
+const { data: types, error: typeError } = await db
+  .from('dr_transaction_types')
+  .select('id, name')
+  .eq('user_id', user.id)
+  .order('name', { ascending: true });
 
-    if(typeError) throw typeError;
+if(typeError) throw typeError;
 
-    master.types = types || [];
+master.types = types || [];
 
-    // Masukkan jenis transaksi ke dropdown
-    const select = $('transactionType');
+// Tampilkan seluruh Jenis Transaksi ke dropdown
+const select = $('transactionType');
 
-    select.innerHTML = '<option value="">Pilih jenis transaksi</option>';
+select.innerHTML = '<option value="">Pilih jenis transaksi</option>';
 
-    master.types.forEach(t => {
-      const option = document.createElement('option');
-      option.value = t.id;
-      option.textContent = t.name;
-      select.appendChild(option);
-    });
+if(master.types.length === 0){
+  select.innerHTML =
+    '<option value="">Belum ada jenis transaksi</option>';
+} else {
+  master.types.forEach(t => {
+    const option = document.createElement('option');
 
-    if(master.types.length === 0){
-      select.innerHTML =
-        '<option value="">Belum ada jenis transaksi</option>';
-    }
+    option.value = t.id;
+    option.textContent = t.name;
+
+    select.appendChild(option);
+  });
+}
 
     // Ambil tarif admin
     const { data: ranges, error: rangeError } = await db
