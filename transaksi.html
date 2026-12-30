@@ -55,10 +55,8 @@ async function init(){
     // Ambil seluruh Jenis Transaksi milik akun yang sedang login
 const { data: types, error: typeError } = await db
   .from('dr_transaction_types')
-  .select('id, name')
-  .eq('user_id', user.id)
+  .select('*')
   .order('name', { ascending: true });
-
 if(typeError) throw typeError;
 
 master.types = types || [];
