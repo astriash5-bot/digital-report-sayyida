@@ -110,8 +110,20 @@ if(master.types.length === 0){
   }
 }
 $('transactionType').addEventListener('change',updateCosts);$('transactionNominal').addEventListener('input',e=>{const n=parseNominal(e.target.value);e.target.value=n?n.toLocaleString('id-ID'):'';updateCosts();});
-$('transactionForm').addEventListener('submit',e=>{e.preventDefault();message('Form dan perhitungan otomatis sudah siap. Penyimpanan transaksi belum dihubungkan karena struktur tabel transaksi belum ada pada database yang tersedia.','info');});
-init().catch(err=>message('Gagal memuat data Database: '+(err.message||err),'error'));
-})();
+$('transactionForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  // Kosongkan seluruh form
+  $('transactionForm').reset();
+
+  // Kembalikan dropdown ke pilihan awal
+  $('transactionType').selectedIndex = 0;
+
+  // Reset tampilan perhitungan
+  updateCosts();
+
+  // Kembali ke halaman Home
+  window.location.href = 'dashboard.html';
+});
 </script>
 </body></html>
