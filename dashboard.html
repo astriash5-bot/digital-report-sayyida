@@ -496,7 +496,7 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidd
     $("bottomNav").classList.remove("hidden");
     bindMainNavigation();
 
-    llet requestedView = new URLSearchParams(location.search).get("view");
+    let requestedView = new URLSearchParams(location.search).get("view");
 
 if (!["home", "database", "transaction", "report", "loan"].includes(requestedView)) {
   try {
