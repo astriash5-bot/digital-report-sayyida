@@ -396,74 +396,115 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidd
   const ACTIVE_VIEW_KEY = "sayyida-active-view";
 
   function setActiveView(view, updateAddress = true) {
-    const activeView = view === "database" ? "database" : "home";
-    const showDatabase = activeView === "database";
+  const validViews = ["home", "database", "transaction", "report", "loan"];
+  const activeView = validViews.includes(view) ? view : "home";
 
-    $("dashboardApp").classList.toggle("hidden", showDatabase);
-    $("databaseFrameWrap").classList.toggle("hidden", !showDatabase);
+  const views = {
+    home: "dashboardApp",
+    database: "databaseFrameWrap",
+    transaction: "transactionFrameWrap",
+    report: "reportFrameWrap",
+    loan: "loanFrameWrap"
+  };
 
-    if (showDatabase) {
-      const frame = $("databaseFrame");
-      if (!frame.dataset.loaded) {
-        frame.src = "database.html?embedded=1";
-        frame.dataset.loaded = "true";
-      }
-    }
+  Object.entries(views).forEach(([name, id]) => {
+    $(id).classList.toggle("hidden", name !== activeView);
+  });
 
-    document.querySelectorAll("#bottomNav .nav-item").forEach(item => {
-      const isHome = item.getAttribute("href") === "dashboard.html";
-      const isDatabase = item.getAttribute("href") === "database.html";
-      item.classList.toggle("active",
-        (activeView === "home" && isHome) ||
-        (activeView === "database" && isDatabase)
-      );
-    });
+  const framePages = {
+    database: ["databaseFrame", "database.html?embedded=1"],
+    transaction: ["transactionFrame", "transaksi.html?embedded=1"],
+    report: ["reportFrame", "report.html?embedded=1"],
+    loan: ["loanFrame", "loan.html?embedded=1"]
+  };
 
-    try { localStorage.setItem(ACTIVE_VIEW_KEY, activeView); } catch (_) {}
+  if (framePages[activeView]) {
+    const [frameId, pageUrl] = framePages[activeView];
+    const frame = $(frameId);
 
-    if (updateAddress) {
-      const nextUrl = activeView === "database"
-        ? "dashboard.html?view=database"
-        : "dashboard.html";
-      history.replaceState({ view: activeView }, "", nextUrl);
+    if (!frame.dataset.loaded) {
+      frame.src = pageUrl;
+      frame.dataset.loaded = "true";
     }
   }
 
+  document.querySelectorAll("#bottomNav a").forEach(item => {
+    const href = item.getAttribute("href");
+
+    const menuMap = {
+      "dashboard.html": "home",
+      "database.html": "database",
+      "transaksi.html": "transaction",
+      "report.html": "report",
+      "loan.html": "loan"
+    };
+
+    item.classList.toggle("active", menuMap[href] === activeView);
+  });
+
+  try {
+    localStorage.setItem(ACTIVE_VIEW_KEY, activeView);
+  } catch (_) {}
+
+  if (updateAddress) {
+    const nextUrl = activeView === "home"
+      ? "dashboard.html"
+      : "dashboard.html?view=" + activeView;
+
+    history.replaceState({ view: activeView }, "", nextUrl);
+  }
+}
   function bindMainNavigation() {
-    $("bottomNav").addEventListener("click", event => {
-      const link = event.target.closest("a.nav-item");
-      if (!link) return;
+  $("bottomNav").addEventListener("click", event => {
+    const link = event.target.closest("a.nav-item, a.nav-add");
+    if (!link) return;
 
-      const href = link.getAttribute("href");
-      if (href === "dashboard.html") {
-        event.preventDefault();
-        setActiveView("home");
-      } else if (href === "database.html") {
-        event.preventDefault();
-        setActiveView("database");
-      }
-      // Menu lain tetap memakai tujuan link aslinya saat halamannya tersedia.
-    });
+    const menuMap = {
+      "dashboard.html": "home",
+      "database.html": "database",
+      "transaksi.html": "transaction",
+      "report.html": "report",
+      "loan.html": "loan"
+    };
 
-    window.addEventListener("popstate", () => {
-      const fromAddress = new URLSearchParams(location.search).get("view");
-      setActiveView(fromAddress === "database" ? "database" : "home", false);
-    });
-  }
+    const view = menuMap[link.getAttribute("href")];
 
+    if (view) {
+      event.preventDefault();
+      setActiveView(view);
+    }
+  });
+
+  window.addEventListener("message", event => {
+    if (event.origin !== location.origin) return;
+
+    if (
+      event.data?.type === "sayyida-navigate" &&
+      event.data.view === "home"
+    ) {
+      setActiveView("home");
+    }
+  });
+
+  window.addEventListener("popstate", () => {
+    const view = new URLSearchParams(location.search).get("view");
+    setActiveView(view, false);
+  });
+}
   function showApp() {
     $("loadingScreen").classList.add("hidden");
     $("bottomNav").classList.remove("hidden");
     bindMainNavigation();
 
-    let requestedView = new URLSearchParams(location.search).get("view");
-    if (requestedView !== "database") {
-      try {
-        requestedView = localStorage.getItem(ACTIVE_VIEW_KEY);
-      } catch (_) {}
-    }
+    llet requestedView = new URLSearchParams(location.search).get("view");
 
-    setActiveView(requestedView === "database" ? "database" : "home", false);
+if (!["home", "database", "transaction", "report", "loan"].includes(requestedView)) {
+  try {
+    requestedView = localStorage.getItem(ACTIVE_VIEW_KEY);
+  } catch (_) {}
+}
+
+setActiveView(requestedView, false);
   }
 
   function formatRupiah(value) {
