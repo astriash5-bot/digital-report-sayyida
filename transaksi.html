@@ -39,68 +39,74 @@ const rupiah=n=>'Rp '+Number(n||0).toLocaleString('id-ID');const parseNominal=v=
 function message(text,type='info'){const el=$('formMessage');el.textContent=text;el.className='message show '+type;}
 function updateCosts(){const typeId=$('transactionType').value;const nominal=parseNominal($('transactionNominal').value);const range=master.ranges.find(r=>r.transaction_type_id===typeId&&nominal>=Number(r.nominal_min)&&nominal<=Number(r.nominal_max));const fee=master.fees.find(f=>f.transaction_type_id===typeId);$('adminValue').textContent=rupiah(range?.admin_fee||0);$('bankFeeValue').textContent=rupiah(fee?.bank_fee||0);}
 async function init(){
-  // Periksa sesi login
-  const {
-    data: { session },
-    error: sessionError
-  } = await db.auth.getSession();
+  try {
+    // Mengikuti cara pengecekan sesi pada database.html
+    const { data, error } = await db.auth.getSession();
 
-  if(sessionError) throw sessionError;
+    if(error) throw error;
 
-  if(!session){
-    location.replace('index.html');
-    return;
-  }
+    const user = data.session?.user;
 
-  // Ambil JENIS TRANSAKSI dari Database > Tarif Admin
-  const { data: types, error: typeError } = await db
-    .from('dr_transaction_types')
-    .select('id, name')
-    .order('name', { ascending: true });
+    if(!user){
+      location.replace('index.html');
+      return;
+    }
 
-  if(typeError) throw typeError;
+    // Mengikuti query loadAll() pada database.html
+    const { data: types, error: typeError } = await db
+      .from('dr_transaction_types')
+      .select('*')
+      .order('name', { ascending: true });
 
-  master.types = types || [];
+    if(typeError) throw typeError;
 
-  // Isi dropdown
-  const select = $('transactionType');
+    master.types = types || [];
 
-  select.innerHTML = '<option value="">Pilih jenis transaksi</option>';
+    // Masukkan jenis transaksi ke dropdown
+    const select = $('transactionType');
 
-  master.types.forEach(t => {
-    const option = document.createElement('option');
+    select.innerHTML = '<option value="">Pilih jenis transaksi</option>';
 
-    option.value = t.id;
-    option.textContent = t.name;
+    master.types.forEach(t => {
+      const option = document.createElement('option');
+      option.value = t.id;
+      option.textContent = t.name;
+      select.appendChild(option);
+    });
 
-    select.appendChild(option);
-  });
+    if(master.types.length === 0){
+      select.innerHTML =
+        '<option value="">Belum ada jenis transaksi</option>';
+    }
 
-  // Jika belum ada jenis transaksi
-  if(master.types.length === 0){
-    select.innerHTML = '<option value="">Belum ada jenis transaksi</option>';
-  }
+    // Ambil tarif admin
+    const { data: ranges, error: rangeError } = await db
+      .from('dr_admin_ranges')
+      .select('*')
+      .order('nominal_min', { ascending: true });
 
-  // Ambil data tarif admin
-  const { data: ranges, error: rangeError } = await db
-    .from('dr_admin_ranges')
-    .select('*');
+    if(rangeError) throw rangeError;
 
-  if(!rangeError){
     master.ranges = ranges || [];
-  }
 
-  // Ambil data potongan bank
-  const { data: fees, error: feeError } = await db
-    .from('dr_bank_fees')
-    .select('*');
+    // Ambil biaya admin bank
+    const { data: fees, error: feeError } = await db
+      .from('dr_bank_fees')
+      .select('*')
+      .order('bank_fee', { ascending: true });
 
-  if(!feeError){
+    if(feeError) throw feeError;
+
     master.fees = fees || [];
-  }
 
-  // Perbarui perhitungan
-  updateCosts();
+    updateCosts();
+
+  } catch(err) {
+    message(
+      'Gagal memuat data Database: ' + (err.message || err),
+      'error'
+    );
+  }
 }
 $('transactionType').addEventListener('change',updateCosts);$('transactionNominal').addEventListener('input',e=>{const n=parseNominal(e.target.value);e.target.value=n?n.toLocaleString('id-ID'):'';updateCosts();});
 $('transactionForm').addEventListener('submit',e=>{e.preventDefault();message('Form dan perhitungan otomatis sudah siap. Penyimpanan transaksi belum dihubungkan karena struktur tabel transaksi belum ada pada database yang tersedia.','info');});
