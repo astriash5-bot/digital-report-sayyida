@@ -240,8 +240,6 @@ if(typeError) throw typeError;
 
 master.types = types || [];
 
-    renderMobileTypeOptions();
-
 // Tampilkan seluruh Jenis Transaksi ke dropdown
 const select = $('transactionType');
 
@@ -251,6 +249,7 @@ if(master.types.length === 0){
   select.innerHTML =
     '<option value="">Belum ada jenis transaksi</option>';
 } else {
+  
   master.types.forEach(t => {
     const option = document.createElement('option');
 
@@ -260,7 +259,7 @@ if(master.types.length === 0){
     select.appendChild(option);
   });
 }
-
+renderMobileTypeOptions();
     // Ambil tarif admin
     const { data: ranges, error: rangeError } = await db
       .from('dr_admin_ranges')
