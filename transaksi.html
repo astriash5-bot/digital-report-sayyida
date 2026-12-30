@@ -24,6 +24,83 @@
 html.embedded .bottom-nav {
   display: none !important;
 }
+
+  /* Custom dropdown khusus mobile */
+.mobile-type-dropdown {
+  display: none;
+}
+
+@media (max-width: 620px) {
+  #transactionTypeField > select {
+    display: none;
+  }
+
+  .mobile-type-dropdown {
+    display: block;
+    position: relative;
+  }
+
+  .mobile-type-button {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: 1px solid #cfdbe6;
+    border-radius: 11px;
+    background: #fff;
+    color: var(--ink);
+    text-align: left;
+    font-size: 14px;
+  }
+
+  .mobile-type-arrow {
+    color: var(--muted);
+    font-size: 18px;
+  }
+
+  .mobile-type-list {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    max-height: 270px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(23, 54, 93, .16);
+    padding: 5px;
+  }
+
+  .mobile-type-list.hidden {
+    display: none;
+  }
+
+  .mobile-type-option {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    display: block;
+    border: 0;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    text-align: left;
+    font-size: 13px;
+  }
+
+  .mobile-type-option:active,
+  .mobile-type-option.selected {
+    background: var(--soft);
+    color: var(--navy);
+    font-weight: 750;
+  }
+}
 </style>
 </head>
 <body>
@@ -36,8 +113,23 @@ if (new URLSearchParams(location.search).get("embedded") === "1") {
 <header class="topbar"><div class="brand"><div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M7 9h10M7 13h4M16 16h.01"/><path d="M8 5V3h8v2"/></svg></div><div><h1>Tambah Transaksi</h1><p>Pencatatan keuangan usaha</p></div></div><a class="back" href="dashboard.html" aria-label="Kembali"><strong>×</strong></a></header>
 <section class="form-card"><div class="form-head"><div><strong>Detail Transaksi</strong><small>Lengkapi informasi transaksi di bawah ini</small></div></div>
 <form id="transactionForm" class="form-body">
-<div class="field"><label for="transactionType">Jenis Transaksi</label><select id="transactionType" required><option value="">Memuat jenis transaksi...</option></select></div>
-<div class="field"><label for="transactionAccount">Nomor Rekening / Tujuan</label><input id="transactionAccount" type="text" inputmode="text" autocomplete="off" placeholder="Masukkan nomor rekening atau tujuan"></div>
+<div class="field" id="transactionTypeField">
+  <label for="transactionType">Jenis Transaksi</label>
+
+  <select id="transactionType" required>
+    <option value="">Memuat jenis transaksi...</option>
+  </select>
+
+  <div class="mobile-type-dropdown">
+    <button type="button" id="mobileTypeButton" class="mobile-type-button">
+      <span id="mobileTypeLabel">Pilih jenis transaksi</span>
+      <span class="mobile-type-arrow">▾</span>
+    </button>
+
+    <div id="mobileTypeList" class="mobile-type-list hidden"></div>
+  </div>
+</div>
+  <div class="field"><label for="transactionAccount">Nomor Rekening / Tujuan</label><input id="transactionAccount" type="text" inputmode="text" autocomplete="off" placeholder="Masukkan nomor rekening atau tujuan"></div>
 <div class="field"><label for="transactionNominal">Nominal</label><div class="money-wrap"><span>Rp</span><input id="transactionNominal" type="text" inputmode="numeric" placeholder="0" required></div></div>
 <div class="auto-grid"><div class="auto-box"><span>Admin</span><strong id="adminValue">Rp 0</strong></div><div class="auto-box"><span>Potongan Bank</span><strong id="bankFeeValue">Rp 0</strong></div></div><p class="auto-note">Nilai Admin mengikuti range nominal pada Database. Potongan Bank mengikuti pengaturan biaya bank untuk jenis transaksi yang dipilih.</p>
 <div class="divider"></div>
@@ -70,6 +162,58 @@ if (isEmbedded) {
   const SUPABASE_URL='https://ojhbnkrfftuenuykbcjw.supabase.co';const SUPABASE_ANON_KEY='sb_publishable_9ISi_pq6CvNSRQIQSTnqUg_2ARV_aQ9';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);let master={types:[],ranges:[],fees:[]};
+const mobileTypeButton = $('mobileTypeButton');
+const mobileTypeLabel = $('mobileTypeLabel');
+const mobileTypeList = $('mobileTypeList');
+const transactionTypeSelect = $('transactionType');
+
+function renderMobileTypeOptions() {
+  mobileTypeList.innerHTML = '';
+
+  Array.from(transactionTypeSelect.options).forEach(option => {
+    if (!option.value) return;
+
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'mobile-type-option';
+    item.textContent = option.textContent;
+    item.classList.toggle('selected', option.value === transactionTypeSelect.value);
+
+    item.addEventListener('click', () => {
+      transactionTypeSelect.value = option.value;
+      transactionTypeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+
+      mobileTypeLabel.textContent = option.textContent;
+      mobileTypeList.classList.add('hidden');
+      renderMobileTypeOptions();
+    });
+
+    mobileTypeList.appendChild(item);
+  });
+
+  mobileTypeLabel.textContent =
+    transactionTypeSelect.selectedOptions[0]?.textContent || 'Pilih jenis transaksi';
+}
+
+mobileTypeButton.addEventListener('click', () => {
+  mobileTypeList.classList.toggle('hidden');
+});
+
+document.addEventListener('click', event => {
+  if (!event.target.closest('.mobile-type-dropdown')) {
+    mobileTypeList.classList.add('hidden');
+  }
+});
+
+transactionTypeSelect.addEventListener('change', renderMobileTypeOptions);
+
+function updateMobileTypeMode() {
+  transactionTypeSelect.required = window.innerWidth > 620;
+  mobileTypeList.classList.add('hidden');
+}
+
+updateMobileTypeMode();
+window.addEventListener('resize', updateMobileTypeMode);
 const rupiah=n=>'Rp '+Number(n||0).toLocaleString('id-ID');const parseNominal=v=>Number(String(v).replace(/\D/g,''))||0;
 function message(text,type='info'){const el=$('formMessage');el.textContent=text;el.className='message show '+type;}
 function updateCosts(){const typeId=$('transactionType').value;const nominal=parseNominal($('transactionNominal').value);const range=master.ranges.find(r=>r.transaction_type_id===typeId&&nominal>=Number(r.nominal_min)&&nominal<=Number(r.nominal_max));const fee=master.fees.find(f=>f.transaction_type_id===typeId);$('adminValue').textContent=rupiah(range?.admin_fee||0);$('bankFeeValue').textContent=rupiah(fee?.bank_fee||0);}
@@ -95,6 +239,8 @@ const { data: types, error: typeError } = await db
 if(typeError) throw typeError;
 
 master.types = types || [];
+
+    renderMobileTypeOptions();
 
 // Tampilkan seluruh Jenis Transaksi ke dropdown
 const select = $('transactionType');
@@ -147,6 +293,10 @@ if(master.types.length === 0){
 $('transactionType').addEventListener('change',updateCosts);$('transactionNominal').addEventListener('input',e=>{const n=parseNominal(e.target.value);e.target.value=n?n.toLocaleString('id-ID'):'';updateCosts();});
 $('transactionForm').addEventListener('submit', e => {
   e.preventDefault();
+    if (!transactionTypeSelect.value) {
+    message('Pilih jenis transaksi terlebih dahulu.', 'error');
+    return;
+  }
 
   // Kosongkan seluruh form
   $('transactionForm').reset();
