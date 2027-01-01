@@ -116,5 +116,33 @@
 <button class="menu-card customers" type="button" data-menu="Pelanggan"><span class="icon-tile"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2.5 20c.5-3.7 2.7-5.5 6.5-5.5s6 1.8 6.5 5.5"/><path d="M16 4.5a3.7 3.7 0 0 1 0 7.1M17 14.5c2.6.5 4 2.2 4.5 5.5"/></svg></span><span class="menu-copy"><h3>Pelanggan</h3><p>Data dan riwayat transaksi pelanggan.</p></span><svg class="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
 </div></section></main>
 <nav class="bottom-nav-wrap" aria-label="Navigasi utama"><div class="bottom-nav"><a class="nav-item" href="dashboard.html" aria-label="Home"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg><span>Home</span></a><a class="nav-item" href="database.html" aria-label="Database"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg><span>Database</span></a><a class="nav-add" href="transaksi.html" aria-label="Tambah Transaksi"><span class="nav-add-button"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></a><a class="nav-item active" href="report.html" aria-label="Report"><svg viewBox="0 0 24 24"><path d="M4 20V12M10 20V7M16 20V3M22 20V10"/></svg><span>Report</span></a><a class="nav-item" href="loan.html" aria-label="Loan"><svg viewBox="0 0 24 24"><path d="M16 11 8 5 3 9l5 5 3-2 5 4 5-5-5-4Z"/><path d="m8 14 3 3M11 12l4 4M14 10l4 4"/></svg><span>Loan</span></a></div></nav>
-<div class="toast" id="toast" hidden></div><script>(function(){const params=new URLSearchParams(location.search);if(params.get('embedded')==='1')document.body.classList.add('embedded');document.getElementById('todayDate').textContent=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'2-digit',year:'2-digit'}).format(new Date());const toast=document.getElementById('toast');let timer;document.querySelectorAll('[data-menu]').forEach(button=>button.addEventListener('click',()=>{toast.textContent='Menu '+button.dataset.menu+' akan dibuka setelah halaman ini dibuat.';toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,2600)}));})();</script>
-</body></html>
+<div class="toast" id="toast" hidden></div>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+
+  if (params.get('embedded') === '1') {
+    document.body.classList.add('embedded');
+  }
+
+  document.getElementById('todayDate').textContent =
+    new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      day: '2-digit',
+      month: '2-digit',
+      year: '2-digit'
+    }).format(new Date());
+
+  document.querySelectorAll('[data-menu]').forEach(button => {
+    button.addEventListener('click', () => {
+      const menu = button.dataset.menu;
+
+      if (menu === 'Transaksi Harian') {
+        window.location.href = 'transaksi-harian.html';
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
