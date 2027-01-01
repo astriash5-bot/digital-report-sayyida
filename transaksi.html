@@ -290,30 +290,91 @@ renderMobileTypeOptions();
   }
 }
 $('transactionType').addEventListener('change',updateCosts);$('transactionNominal').addEventListener('input',e=>{const n=parseNominal(e.target.value);e.target.value=n?n.toLocaleString('id-ID'):'';updateCosts();});
-$('transactionForm').addEventListener('submit', e => {
+$('transactionForm').addEventListener('submit', async e => {
   e.preventDefault();
-    if (!transactionTypeSelect.value) {
+
+  if (!transactionTypeSelect.value) {
     message('Pilih jenis transaksi terlebih dahulu.', 'error');
     return;
   }
 
-  // Kosongkan seluruh form
-  $('transactionForm').reset();
+  const nominal = parseNominal($('transactionNominal').value);
+  if (nominal <= 0) {
+    message('Nominal transaksi harus lebih dari 0.', 'error');
+    return;
+  }
 
-  // Kembalikan dropdown ke pilihan awal
-  $('transactionType').selectedIndex = 0;
+  const selectedType = master.types.find(t => t.id === transactionTypeSelect.value);
+  if (!selectedType) {
+    message('Jenis transaksi tidak ditemukan. Muat ulang halaman lalu coba lagi.', 'error');
+    return;
+  }
 
-  // Reset tampilan perhitungan
-  updateCosts();
+  const selectedRange = master.ranges.find(r =>
+    r.transaction_type_id === transactionTypeSelect.value &&
+    nominal >= Number(r.nominal_min) &&
+    nominal <= Number(r.nominal_max)
+  );
+  const selectedFee = master.fees.find(f =>
+    f.transaction_type_id === transactionTypeSelect.value
+  );
 
-if (isEmbedded) {
-  window.parent.postMessage({
-    type: "sayyida-navigate",
-    view: "home"
-  }, location.origin);
-} else {
-  window.location.href = 'dashboard.html';
-}});
+  // Gunakan tanggal lokal Indonesia agar tidak bergeser karena zona waktu UTC.
+  const now = new Date();
+  const localDate = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+  ].join('-');
+
+  const status = document.querySelector('input[name="transactionStatus"]:checked')?.value || 'LUNAS';
+  const payload = {
+    transaction_date: localDate,
+    transaction_type_id: selectedType.id,
+    transaction_type_name: selectedType.name,
+    account_destination: $('transactionAccount').value.trim() || null,
+    nominal,
+    admin_fee: Number(selectedRange?.admin_fee || 0),
+    bank_fee: Number(selectedFee?.bank_fee || 0),
+    status,
+    note: $('transactionNote').value.trim() || null
+  };
+
+  const saveButton = $('saveTransaction');
+  saveButton.disabled = true;
+  saveButton.textContent = 'Menyimpan...';
+
+  try {
+    const { data: sessionData, error: sessionError } = await db.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData.session?.user) throw new Error('Sesi login tidak ditemukan. Silakan login kembali.');
+
+    const { error: insertError } = await db
+      .from('dr_transactions')
+      .insert(payload);
+
+    if (insertError) throw insertError;
+
+    message('Transaksi berhasil disimpan.', 'info');
+    $('transactionForm').reset();
+    $('transactionType').selectedIndex = 0;
+    renderMobileTypeOptions();
+    updateCosts();
+
+    setTimeout(() => {
+      if (isEmbedded) {
+        window.parent.postMessage({ type: 'sayyida-navigate', view: 'home' }, location.origin);
+      } else {
+        window.location.href = 'transaksi-harian.html';
+      }
+    }, 650);
+  } catch (err) {
+    message('Gagal menyimpan transaksi: ' + (err.message || err), 'error');
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = 'Simpan Transaksi';
+  }
+});
 
 // Jalankan pemuatan data awal
 init();
