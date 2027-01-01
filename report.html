@@ -27,16 +27,16 @@ body{
 }
 button{font:inherit;cursor:pointer}
 .page{
-  width:100%;
+  width:calc(100% - 88px);
   max-width:none;
-  margin:0;
+  margin:0 auto;
   padding-bottom:100px;
 }
   .hero{
   position:relative;
   overflow:hidden;
   width:100%;
-  padding:28px clamp(20px, 3vw, 48px) 78px;
+  padding:28px 6px 78px;
   color:white;
   background:linear-gradient(135deg,#102D54,#1D4D82);
 }
@@ -97,7 +97,7 @@ button{font:inherit;cursor:pointer}
   position:relative;
   width:100%;
   margin-top:-24px;
-  padding:25px clamp(20px, 3vw, 48px) 30px;
+  padding:25px 0 30px;
   background:var(--bg);
   border-radius:27px 27px 0 0;
 }
