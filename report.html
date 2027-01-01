@@ -26,11 +26,17 @@ body{
   font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
 }
 button{font:inherit;cursor:pointer}
-.page{max-width:760px;margin:auto;padding-bottom:100px}
-.hero{
+.page{
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding-bottom:100px;
+}
+  .hero{
   position:relative;
   overflow:hidden;
-  padding:28px 22px 78px;
+  width:100%;
+  padding:28px clamp(20px, 3vw, 48px) 78px;
   color:white;
   background:linear-gradient(135deg,#102D54,#1D4D82);
 }
@@ -49,19 +55,49 @@ button{font:inherit;cursor:pointer}
   bottom:-83px;
   background:rgba(125,190,235,.18);
 }
-.back{
-  width:46px;height:46px;
-  border:0;border-radius:14px;
-  background:rgba(255,255,255,.15);
-  color:white;font-size:27px;
+.hero-topline{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
   margin-bottom:22px;
+}
+
+.hero-title{
+  display:flex;
+  align-items:center;
+  gap:11px;
+}
+
+.hero-title svg{
+  width:31px;
+  height:31px;
+  flex-shrink:0;
+  fill:none;
+  stroke:white;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.close-btn{
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border:0;
+  background:transparent;
+  color:white;
+  font-size:35px;
+  font-weight:800;
+  line-height:1;
 }
 .hero h1{margin:0;font-size:29px;letter-spacing:-.6px}
 .hero p{margin:7px 0 0;font-size:14px;color:#D9E8F7}
 .content{
   position:relative;
+  width:100%;
   margin-top:-24px;
-  padding:25px 17px 30px;
+  padding:25px clamp(20px, 3vw, 48px) 30px;
   background:var(--bg);
   border-radius:27px 27px 0 0;
 }
@@ -148,10 +184,19 @@ button{font:inherit;cursor:pointer}
 <body>
 <main class="page">
   <header class="hero">
-    <button class="back" id="backHome" aria-label="Kembali">‹</button>
-    <h1>REPORT</h1>
-    <p>Digital Report · ATM Mini Sayyida</p>
-  </header>
+  <div class="hero-topline">
+    <div class="hero-title">
+      <svg viewBox="0 0 24 24">
+        <path d="M4 20V12M10 20V7M16 20V3M22 20V10"/>
+      </svg>
+      <h1>REPORT</h1>
+    </div>
+
+    <button class="close-btn" id="backHome" type="button" aria-label="Tutup Report">×</button>
+  </div>
+
+  <p>Digital Report · ATM Mini Sayyida</p>
+</header>
 
   <section class="content">
     <div id="reportHome">
