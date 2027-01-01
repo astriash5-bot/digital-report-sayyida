@@ -18,22 +18,36 @@
   --soft:#EAF1F8;
   --white:#fff;
 }
+
 *{box-sizing:border-box}
+
 body{
   margin:0;
   background:var(--bg);
   color:var(--ink);
   font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
 }
+
 button{font:inherit;cursor:pointer}
-.page{max-width:760px;margin:auto;padding-bottom:100px}
+
+.page{
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding-bottom:100px;
+}
+
+/* HEADER REPORT */
 .hero{
   position:relative;
+  width:100%;
+  min-height:190px;
   overflow:hidden;
-  padding:28px 22px 78px;
+  padding:32px 3% 65px;
   color:white;
   background:linear-gradient(135deg,#102D54,#1D4D82);
 }
+
 .hero:before,.hero:after{
   content:"";
   position:absolute;
@@ -44,39 +58,108 @@ button{font:inherit;cursor:pointer}
   border-radius:50%;
   background:rgba(100,164,220,.18);
   transform:rotate(-5deg);
+  pointer-events:none;
 }
+
 .hero:after{
   bottom:-83px;
   background:rgba(125,190,235,.18);
 }
-.back{
-  width:46px;height:46px;
-  border:0;border-radius:14px;
-  background:rgba(255,255,255,.15);
-  color:white;font-size:27px;
-  margin-bottom:22px;
+
+.hero-top{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
 }
-.hero h1{margin:0;font-size:29px;letter-spacing:-.6px}
-.hero p{margin:7px 0 0;font-size:14px;color:#D9E8F7}
+
+.hero-brand{
+  display:flex;
+  align-items:center;
+  gap:15px;
+  min-width:0;
+}
+
+.report-icon{
+  width:48px;
+  height:48px;
+  flex:0 0 48px;
+  color:white;
+}
+
+.report-icon svg{
+  width:100%;
+  height:100%;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.hero h1{
+  margin:0;
+  font-size:29px;
+  font-weight:800;
+  letter-spacing:-.6px;
+}
+
+.hero p{
+  margin:7px 0 0;
+  font-size:14px;
+  color:#D9E8F7;
+}
+
+/* TOMBOL SILANG */
+.close-button{
+  display:grid;
+  place-items:center;
+  flex:0 0 auto;
+  width:42px;
+  height:42px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:white;
+  font-size:34px;
+  font-weight:800;
+  line-height:1;
+}
+
+.close-button:hover{
+  opacity:.75;
+}
+
+/* KONTEN */
 .content{
   position:relative;
+  width:100%;
   margin-top:-24px;
-  padding:25px 17px 30px;
+  padding:27px 3% 35px;
   background:var(--bg);
   border-radius:27px 27px 0 0;
 }
+
 .content h2{
   margin:0 0 21px;
   font-size:21px;
   color:var(--navy);
 }
-.menu-list{display:grid;gap:13px}
+
+.menu-list{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:13px;
+}
+
 .menu-card{
   width:100%;
   display:flex;
   align-items:center;
   gap:15px;
-  padding:17px 15px;
+  padding:17px 20px;
   border:1px solid #B9CDE1;
   border-radius:19px;
   background:white;
@@ -84,60 +167,148 @@ button{font:inherit;cursor:pointer}
   text-align:left;
   box-shadow:0 3px 12px rgba(23,54,93,.035);
 }
+
 .menu-icon{
-  width:57px;height:57px;
+  width:57px;
+  height:57px;
   flex:0 0 57px;
-  display:grid;place-items:center;
+  display:grid;
+  place-items:center;
   border-radius:16px;
   background:#E4EFFB;
   color:var(--navy);
 }
+
 .menu-icon svg{
-  width:30px;height:30px;
-  fill:none;stroke:currentColor;
+  width:30px;
+  height:30px;
+  fill:none;
+  stroke:currentColor;
   stroke-width:1.9;
   stroke-linecap:round;
   stroke-linejoin:round;
 }
-.menu-info{flex:1;min-width:0}
+
+.menu-info{
+  flex:1;
+  min-width:0;
+}
+
 .menu-info strong{
   display:block;
   color:#142D50;
   font-size:16px;
   margin-bottom:5px;
 }
+
 .menu-info small{
   display:block;
   color:#586779;
   font-size:12px;
   line-height:1.45;
 }
-.chevron{font-size:26px;color:var(--navy)}
+
+.chevron{
+  font-size:26px;
+  color:var(--navy);
+}
+
+/* SUBMENU */
 .subpage{display:none}
 .subpage.active{display:block}
+
 .subhead{
-  display:flex;align-items:center;gap:12px;
+  display:flex;
+  align-items:center;
+  gap:12px;
   margin-bottom:20px;
 }
+
 .subhead button{
-  width:40px;height:40px;border:1px solid var(--line);
-  border-radius:12px;background:white;color:var(--navy);
+  width:40px;
+  height:40px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:white;
+  color:var(--navy);
   font-size:23px;
 }
-.subhead h2{margin:0;font-size:19px}
+
+.subhead h2{
+  margin:0;
+  font-size:19px;
+}
+
 .empty{
-  background:white;border:1px solid var(--line);
-  border-radius:17px;padding:25px 18px;
+  background:white;
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:25px 18px;
   text-align:center;
 }
+
 .empty svg{
-  width:42px;height:42px;
-  color:#8AA6C3;margin-bottom:8px;
+  width:42px;
+  height:42px;
+  color:#8AA6C3;
+  margin-bottom:8px;
 }
-.empty strong{display:block;color:var(--navy);font-size:14px}
-.empty p{font-size:12px;color:var(--muted);line-height:1.6}
+
+.empty strong{
+  display:block;
+  color:var(--navy);
+  font-size:14px;
+}
+
+.empty p{
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+/* RESPONSIVE */
+@media(max-width:620px){
+  .hero{
+    min-height:165px;
+    padding:23px 17px 55px;
+  }
+
+  .hero-brand{gap:11px}
+
+  .report-icon{
+    width:40px;
+    height:40px;
+    flex-basis:40px;
+  }
+
+  .hero h1{font-size:24px}
+  .hero p{font-size:12px}
+
+  .close-button{
+    width:36px;
+    height:36px;
+    font-size:30px;
+  }
+
+  .content{
+    padding:23px 15px 30px;
+  }
+
+  .menu-card{
+    padding:15px 13px;
+    gap:12px;
+  }
+
+  .menu-icon{
+    width:52px;
+    height:52px;
+    flex-basis:52px;
+  }
+}
+
 @media(min-width:621px){
-  .content{padding:30px 25px}
+  .hero{padding-left:3%;padding-right:3%}
+  .content{padding-left:3%;padding-right:3%}
   .menu-card{padding:20px}
   .menu-info strong{font-size:18px}
   .menu-info small{font-size:14px}
@@ -147,17 +318,38 @@ button{font:inherit;cursor:pointer}
 
 <body>
 <main class="page">
+
   <header class="hero">
-    <button class="back" id="backHome" aria-label="Kembali">‹</button>
-    <h1>REPORT</h1>
-    <p>Digital Report · ATM Mini Sayyida</p>
+    <div class="hero-top">
+
+      <div class="hero-brand">
+        <span class="report-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 20V12"/>
+            <path d="M10 20V7"/>
+            <path d="M16 20V3"/>
+            <path d="M22 20V10"/>
+          </svg>
+        </span>
+
+        <div>
+          <h1>REPORT</h1>
+          <p>Digital Report · ATM Mini Sayyida</p>
+        </div>
+      </div>
+
+      <button class="close-button" id="backHome" aria-label="Tutup halaman">×</button>
+
+    </div>
   </header>
 
   <section class="content">
+
     <div id="reportHome">
       <h2>Pilih Menu Report</h2>
 
       <div class="menu-list">
+
         <button class="menu-card" data-page="daily">
           <span class="menu-icon">
             <svg viewBox="0 0 24 24">
@@ -200,6 +392,7 @@ button{font:inherit;cursor:pointer}
           </span>
           <span class="chevron">›</span>
         </button>
+
       </div>
     </div>
 
@@ -235,6 +428,7 @@ button{font:inherit;cursor:pointer}
         <p>Data pelanggan dan riwayat transaksi akan ditampilkan setelah struktur penyimpanan pelanggan ditentukan.</p>
       </div>
     </section>
+
   </section>
 </main>
 
@@ -247,6 +441,7 @@ button{font:inherit;cursor:pointer}
 
   function showPage(pageId) {
     home.style.display = pageId ? "none" : "block";
+
     pages.forEach(page => {
       page.classList.toggle("active", page.id === pageId);
     });
@@ -272,6 +467,7 @@ button{font:inherit;cursor:pointer}
       location.href = "dashboard.html";
     }
   });
+
 })();
 </script>
 </body>
