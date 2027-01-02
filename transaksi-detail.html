@@ -1598,10 +1598,9 @@ if(!activeSession?.user){
 
 currentUserId = activeSession.user.id;
 
-  currentUserId=session.session.user.id;
-  if(window.matchMedia('(min-width:700px)').matches){
-    await loadDailyBalances();
-  }
+if(window.matchMedia('(min-width:700px)').matches){
+  await loadDailyBalances();
+}
 
 $('dateTitle').textContent=dateLabel(date);
 
