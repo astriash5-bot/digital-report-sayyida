@@ -512,6 +512,40 @@ td.num,th.num{
   display:none;
 }
 
+
+/* Ringkasan saldo pagi - khusus PC */
+.balance-summary{display:none}
+.balance-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 20px}
+.balance-card{min-width:0;border:1px solid #dce5ee;border-radius:15px;background:#eaf1f8;padding:15px 17px;text-align:left;color:var(--navy);display:flex;align-items:center;gap:13px;cursor:pointer;transition:box-shadow .15s ease,transform .15s ease}
+.balance-card:hover{box-shadow:0 7px 20px rgba(23,54,93,.10);transform:translateY(-1px)}
+.balance-card.total{background:var(--navy);color:#fff;border-color:var(--navy);cursor:default}
+.balance-card-icon{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:22px}
+.balance-card.total .balance-card-icon{background:rgba(255,255,255,.14)}
+.balance-card-copy{min-width:0;display:block}
+.balance-card-label{display:block;font-size:11px;font-weight:800;letter-spacing:.45px;margin-bottom:5px}
+.balance-card-value{display:block;font-size:clamp(17px,1.5vw,23px);font-weight:800;letter-spacing:-.35px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.balance-card-hint{display:block;margin-top:4px;font-size:10px;opacity:.72}
+.balance-modal-backdrop{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(18,32,50,.48)}
+.balance-modal-backdrop.show{display:flex}
+.balance-modal{width:min(460px,100%);max-height:85vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.22)}
+.balance-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:5px}
+.balance-modal-head h2{margin:0;color:var(--navy);font-size:17px}
+.balance-modal-close{width:32px;height:32px;border:0;border-radius:9px;background:#edf2f7;color:var(--navy);font-size:20px;cursor:pointer}
+.balance-modal-subtitle{margin:0 0 16px;color:var(--muted);font-size:11px}
+.balance-input-row{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #edf1f5}
+.balance-input-row label{font-size:12px;font-weight:650;color:var(--ink);overflow-wrap:anywhere}
+.balance-input-row input{width:100%;height:38px;padding:0 10px;border:1px solid var(--line);border-radius:9px;text-align:right;color:var(--ink);font:inherit;font-size:13px;font-variant-numeric:tabular-nums}
+.balance-input-row input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(23,54,93,.07)}
+.balance-modal-total{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0 2px;color:var(--navy);font-weight:800;font-size:13px}
+.balance-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.balance-modal-actions button{padding:10px 15px;border:0;border-radius:9px;font-size:12px;font-weight:750;cursor:pointer}
+.balance-cancel{background:#edf2f7;color:#40536a}
+.balance-save{background:var(--navy);color:#fff}
+.balance-save:disabled{opacity:.6;cursor:wait}
+.balance-error{display:none;margin-top:12px;padding:9px 11px;border-radius:9px;background:#fff0f0;color:#a52c36;font-size:11px}
+.balance-error.show{display:block}
+@media(min-width:700px){.balance-summary{display:block}}
+
 @media(max-width:699px){
 
   /* Header mobile */
@@ -690,6 +724,36 @@ td.num,th.num{
 
   </div>
 
+  <!-- Ringkasan saldo hanya tampil di PC -->
+  <section class="balance-summary" aria-label="Ringkasan saldo pagi">
+    <div class="balance-cards">
+      <button class="balance-card" id="cashBalanceCard" type="button">
+        <span class="balance-card-icon" aria-hidden="true">▣</span>
+        <span class="balance-card-copy">
+          <span class="balance-card-label">CASH</span>
+          <span class="balance-card-value" id="cashBalanceValue">0</span>
+          <span class="balance-card-hint">Klik untuk isi nominal</span>
+        </span>
+      </button>
+      <button class="balance-card" id="bankBalanceCard" type="button">
+        <span class="balance-card-icon" aria-hidden="true">◉</span>
+        <span class="balance-card-copy">
+          <span class="balance-card-label">SALDO</span>
+          <span class="balance-card-value" id="bankBalanceValue">0</span>
+          <span class="balance-card-hint">Klik untuk rincian sumber saldo</span>
+        </span>
+      </button>
+      <div class="balance-card total" aria-label="Total cash dan saldo">
+        <span class="balance-card-icon" aria-hidden="true">∑</span>
+        <span class="balance-card-copy">
+          <span class="balance-card-label">TOTAL</span>
+          <span class="balance-card-value" id="grandBalanceValue">0</span>
+          <span class="balance-card-hint">Cash + seluruh sumber saldo</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
   <div id="desktopTable"></div>
 
   <div class="mobile-list" id="mobileList"></div>
@@ -715,6 +779,26 @@ td.num,th.num{
       <button class="edit-save" id="saveEdit" type="submit">Simpan</button>
     </div>
   </form>
+</div>
+
+<!-- Popup pengisian saldo khusus PC -->
+<div class="balance-modal-backdrop" id="balanceModalBackdrop" aria-hidden="true">
+  <section class="balance-modal" role="dialog" aria-modal="true" aria-labelledby="balanceModalTitle">
+    <div class="balance-modal-head">
+      <h2 id="balanceModalTitle">Atur Saldo</h2>
+      <button class="balance-modal-close" id="balanceModalClose" type="button" aria-label="Tutup">×</button>
+    </div>
+    <p class="balance-modal-subtitle" id="balanceModalSubtitle"></p>
+    <div id="balanceModalFields"></div>
+    <div class="balance-modal-total" id="balanceModalTotal" hidden>
+      <span>Total Saldo</span><strong id="balanceModalTotalValue">0</strong>
+    </div>
+    <div class="balance-error" id="balanceModalError"></div>
+    <div class="balance-modal-actions">
+      <button class="balance-cancel" id="balanceModalCancel" type="button">Batal</button>
+      <button class="balance-save" id="balanceModalSave" type="button">Simpan</button>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -1033,6 +1117,99 @@ $('editForm').addEventListener('submit',async event=>{
   }
 });
 
+/* Ringkasan saldo harian: data terpisah dari transaksi */
+let currentUserId=null;
+let balanceSources=[];
+let dailyBalanceRows=[];
+let activeBalanceMode='cash';
+const balanceTable='dr_daily_balances';
+const balanceKeyForSource=id=>`SOURCE:${id}`;
+const balanceAmount=key=>Number(dailyBalanceRows.find(row=>row.balance_key===key)?.amount||0);
+function updateBalanceCards(){
+  const cash=balanceAmount('CASH');
+  const bank=balanceSources.reduce((sum,source)=>sum+balanceAmount(balanceKeyForSource(source.id)),0);
+  $('cashBalanceValue').textContent=money(cash);
+  $('bankBalanceValue').textContent=money(bank);
+  $('grandBalanceValue').textContent=money(cash+bank);
+}
+function sourceLabel(source){return String(source.bank_name||'Sumber Saldo').trim()||'Sumber Saldo'}
+async function loadDailyBalances(){
+  const [sourceResult,balanceResult]=await Promise.all([
+    db.from('dr_balance_sources').select('id,bank_name,account_number,account_name').order('bank_name',{ascending:true}),
+    db.from(balanceTable).select('balance_key,amount').eq('balance_date',date).eq('user_id',currentUserId)
+  ]);
+  if(sourceResult.error)throw new Error('Gagal memuat sumber saldo: '+sourceResult.error.message);
+  if(balanceResult.error)throw new Error('Gagal memuat saldo harian. Pastikan tabel dr_daily_balances sudah dibuat: '+balanceResult.error.message);
+  balanceSources=sourceResult.data||[];
+  dailyBalanceRows=balanceResult.data||[];
+  updateBalanceCards();
+}
+function openBalanceModal(mode){
+  activeBalanceMode=mode;
+  $('balanceModalError').classList.remove('show');
+  $('balanceModalError').textContent='';
+  $('balanceModalFields').innerHTML='';
+  $('balanceModalTotal').hidden=mode!=='saldo';
+  $('balanceModalTitle').textContent=mode==='cash'?'Atur Cash':'Rincian Sumber Saldo';
+  $('balanceModalSubtitle').textContent=dateLabel(date)+' · Isi nominal saldo secara manual.';
+  if(mode==='cash'){
+    $('balanceModalFields').innerHTML=`<div class="balance-input-row"><label for="balanceCashInput">Cash</label><input id="balanceCashInput" type="number" min="0" step="1" inputmode="numeric" value="${balanceAmount('CASH')}"></div>`;
+  }else{
+    if(!balanceSources.length){
+      $('balanceModalFields').innerHTML='<div class="empty">Belum ada sumber saldo. Tambahkan dahulu melalui Database → Sumber Saldo.</div>';
+    }else{
+      $('balanceModalFields').innerHTML=balanceSources.map((source,index)=>{
+        const key=balanceKeyForSource(source.id);
+        return `<div class="balance-input-row"><label for="balanceSource${index}">${esc(sourceLabel(source))}</label><input id="balanceSource${index}" data-balance-key="${esc(key)}" type="number" min="0" step="1" inputmode="numeric" value="${balanceAmount(key)}"></div>`;
+      }).join('');
+    }
+    updateBalanceModalTotal();
+  }
+  $('balanceModalBackdrop').classList.add('show');
+  $('balanceModalBackdrop').setAttribute('aria-hidden','false');
+}
+function updateBalanceModalTotal(){
+  const inputs=[...$('balanceModalFields').querySelectorAll('input[data-balance-key]')];
+  const total=inputs.reduce((sum,input)=>sum+Math.max(0,Number(input.value||0)),0);
+  $('balanceModalTotalValue').textContent=money(total);
+}
+function closeBalanceModal(){
+  $('balanceModalBackdrop').classList.remove('show');
+  $('balanceModalBackdrop').setAttribute('aria-hidden','true');
+}
+$('cashBalanceCard').addEventListener('click',()=>openBalanceModal('cash'));
+$('bankBalanceCard').addEventListener('click',()=>openBalanceModal('saldo'));
+$('balanceModalClose').addEventListener('click',closeBalanceModal);
+$('balanceModalCancel').addEventListener('click',closeBalanceModal);
+$('balanceModalBackdrop').addEventListener('click',event=>{if(event.target===$('balanceModalBackdrop'))closeBalanceModal();});
+$('balanceModalFields').addEventListener('input',event=>{if(event.target.matches('input[data-balance-key]'))updateBalanceModalTotal();});
+$('balanceModalSave').addEventListener('click',async()=>{
+  const button=$('balanceModalSave');
+  button.disabled=true;button.textContent='Menyimpan...';
+  $('balanceModalError').classList.remove('show');
+  try{
+    let records=[];
+    if(activeBalanceMode==='cash'){
+      const amount=Number($('balanceCashInput')?.value||0);
+      if(!Number.isFinite(amount)||amount<0)throw new Error('Nominal Cash tidak valid.');
+      records=[{user_id:currentUserId,balance_date:date,balance_key:'CASH',amount}];
+    }else{
+      records=[...$('balanceModalFields').querySelectorAll('input[data-balance-key]')].map(input=>({user_id:currentUserId,balance_date:date,balance_key:input.dataset.balanceKey,amount:Number(input.value||0)}));
+      if(records.some(row=>!Number.isFinite(row.amount)||row.amount<0))throw new Error('Ada nominal saldo yang tidak valid.');
+      if(!records.length)throw new Error('Belum ada sumber saldo untuk disimpan.');
+    }
+    const {error}=await db.from(balanceTable).upsert(records,{onConflict:'user_id,balance_date,balance_key'});
+    if(error)throw error;
+    await loadDailyBalances();
+    closeBalanceModal();
+  }catch(error){
+    $('balanceModalError').textContent='Gagal menyimpan saldo: '+error.message;
+    $('balanceModalError').classList.add('show');
+  }finally{
+    button.disabled=false;button.textContent='Simpan';
+  }
+});
+
 /* Memuat data dari Supabase */
 async function load(){
 
@@ -1049,6 +1226,11 @@ async function load(){
   if(!session.session?.user){
     location.replace('index.html');
     return;
+  }
+
+  currentUserId=session.session.user.id;
+  if(window.matchMedia('(min-width:700px)').matches){
+    await loadDailyBalances();
   }
 
 $('dateTitle').textContent=dateLabel(date);
