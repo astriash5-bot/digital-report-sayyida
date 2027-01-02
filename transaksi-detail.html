@@ -402,6 +402,7 @@ td.num,th.num{
   font-size:13px;
   font-weight:600;
   white-space:nowrap;
+  transform:translateY(-8px);
 }
 
 /* Tanggal lama disembunyikan di panel mobile */
@@ -773,7 +774,7 @@ $('dateTitle').textContent=dateLabel(date);
 const [year,monthNumber,day]=date.split('-').map(Number);
 
 $('mobileDateTitle').textContent=
-  `${day}/${monthNumber}/${String(year).slice(-2)}`;
+  `${day}/${monthNumber}/${year}`;
   const {data,error}=await db
     .from('dr_transactions')
     .select('id,transaction_date,transaction_type_name,account_destination,nominal,admin_fee,bank_fee,status,note,created_at')
