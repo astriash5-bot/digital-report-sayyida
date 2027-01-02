@@ -280,6 +280,29 @@ td.num,th.num{
   overflow-wrap:anywhere
 }
 
+/* Menu tindakan transaksi pada card mobile */
+.tx-grid{position:relative}
+.tx-actions{position:relative;display:flex;justify-content:flex-end;align-items:center}
+.tx-more-btn{width:30px;height:30px;border:0;border-radius:9px;background:transparent;color:var(--navy);font-size:23px;line-height:1;display:grid;place-items:center;padding:0}
+.tx-more-btn:active{background:#edf2f7}
+.tx-actions-menu{position:absolute;right:0;top:34px;z-index:10;min-width:118px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 8px 24px rgba(23,54,93,.16);display:none}
+.tx-actions-menu.show{display:block}
+.tx-actions-menu button{display:block;width:100%;padding:9px 10px;border:0;border-radius:7px;background:#fff;text-align:left;font-size:12px;color:var(--ink)}
+.tx-actions-menu button:hover{background:#f3f6fa}
+.tx-actions-menu button.delete-action{color:#b42318}
+.edit-backdrop{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(18,32,50,.45)}
+.edit-backdrop.show{display:flex}
+.edit-modal{width:min(440px,100%);max-height:90vh;overflow:auto;padding:20px;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.2)}
+.edit-modal h2{margin:0 0 15px;color:var(--navy);font-size:17px}
+.edit-field{display:block;margin-bottom:11px}
+.edit-field span{display:block;margin-bottom:5px;color:var(--muted);font-size:11px}
+.edit-field input,.edit-field select{width:100%;height:40px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+.edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.edit-actions button{padding:10px 14px;border:0;border-radius:9px;font-size:12px;font-weight:700}
+.edit-cancel{background:#edf2f7;color:#40536a}
+.edit-save{background:var(--navy);color:#fff}
+.edit-save:disabled{opacity:.6;cursor:wait}
+
 .empty{
   padding:38px 15px;
   text-align:center;
@@ -559,6 +582,23 @@ td.num,th.num{
 
 </main>
 
+<div class="edit-backdrop" id="editBackdrop">
+  <form class="edit-modal" id="editForm">
+    <h2>Edit Transaksi</h2>
+    <label class="edit-field"><span>Jenis Transaksi</span><input id="editType" type="text" required></label>
+    <label class="edit-field"><span>No. Rek / Tujuan</span><input id="editAccount" type="text"></label>
+    <label class="edit-field"><span>Nominal</span><input id="editNominal" type="number" min="0" step="1" required></label>
+    <label class="edit-field"><span>Admin</span><input id="editAdmin" type="number" min="0" step="1"></label>
+    <label class="edit-field"><span>Potongan Bank</span><input id="editBankFee" type="number" min="0" step="1"></label>
+    <label class="edit-field"><span>Keterangan</span><select id="editStatus"><option value="LUNAS">LUNAS</option><option value="BELUM LUNAS">BELUM LUNAS</option></select></label>
+    <label class="edit-field"><span>Note</span><input id="editNote" type="text"></label>
+    <div class="edit-actions">
+      <button class="edit-cancel" id="cancelEdit" type="button">Batal</button>
+      <button class="edit-save" id="saveEdit" type="submit">Simpan</button>
+    </div>
+  </form>
+</div>
+
 <script>
 (()=>{
 'use strict';
@@ -694,53 +734,38 @@ function render(rows){
     </div>
   `;
 
-  /* Tampilan mobile */
+  /* Tampilan mobile: rekening dan note digabung, menu edit/hapus */
   $('mobileList').innerHTML=filtered.map((t,i)=>`
     <article class="tx-card">
-
       <div class="tx-card-head">
-
         <div>
-          <div class="tx-title">
-            ${i+1}. ${esc(t.transaction_type_name||'Transaksi')}
-          </div>
-
-          <div class="tx-account">
-            No. Rek / Tujuan: ${esc(t.account_destination||'—')}
-          </div>
+          <div class="tx-title">${i+1}. ${esc(t.transaction_type_name||'Transaksi')}</div>
+          <div class="tx-account">REK: ${esc(t.account_destination||'—')}${t.note?' / '+esc(t.note):''}</div>
         </div>
-
-        <span class="status ${t.status==='BELUM LUNAS'?'unpaid':''}">
-          ${esc(t.status||'LUNAS')}
-        </span>
-
+        <span class="status ${t.status==='BELUM LUNAS'?'unpaid':''}">${esc(t.status||'LUNAS')}</span>
       </div>
 
       <div class="tx-grid">
-
         <div class="tx-field nominal">
           <span>Nominal</span>
           <strong>${money(t.nominal)}</strong>
         </div>
-
         <div class="tx-field">
           <span>Admin</span>
           <strong>${money(t.admin_fee)}</strong>
         </div>
-
         <div class="tx-field">
           <span>Pot. Bank</span>
           <strong>${money(t.bank_fee)}</strong>
         </div>
-
-      </div>
-
-      ${t.note?`
-        <div class="tx-note">
-          Note: ${esc(t.note)}
+        <div class="tx-actions">
+          <button class="tx-more-btn" type="button" data-menu-id="${esc(t.id)}" aria-label="Menu transaksi">⋮</button>
+          <div class="tx-actions-menu" id="txMenu-${esc(t.id)}">
+            <button type="button" data-edit-id="${esc(t.id)}">Edit</button>
+            <button type="button" class="delete-action" data-delete-id="${esc(t.id)}">Hapus</button>
+          </div>
         </div>
-      `:''}
-
+      </div>
     </article>
   `).join('');
 
@@ -749,6 +774,101 @@ function render(rows){
 /* Pencarian langsung saat pengguna mengetik */
 $('searchInput').addEventListener('input',()=>{
   render(allRows);
+});
+
+/* Menu edit dan hapus transaksi */
+let editingTransactionId=null;
+
+function closeEditModal(){
+  $('editBackdrop').classList.remove('show');
+  editingTransactionId=null;
+}
+
+$('mobileList').addEventListener('click',async event=>{
+  const menuButton=event.target.closest('[data-menu-id]');
+  const editButton=event.target.closest('[data-edit-id]');
+  const deleteButton=event.target.closest('[data-delete-id]');
+
+  if(menuButton){
+    const menuId=menuButton.dataset.menuId;
+    const target=$(`txMenu-${menuId}`);
+    document.querySelectorAll('.tx-actions-menu.show').forEach(menu=>{
+      if(menu!==target)menu.classList.remove('show');
+    });
+    target?.classList.toggle('show');
+    return;
+  }
+
+  if(editButton){
+    const id=editButton.dataset.editId;
+    const transaction=allRows.find(row=>String(row.id)===String(id));
+    if(!transaction)return;
+    editingTransactionId=id;
+    $('editType').value=transaction.transaction_type_name||'';
+    $('editAccount').value=transaction.account_destination||'';
+    $('editNominal').value=Number(transaction.nominal||0);
+    $('editAdmin').value=Number(transaction.admin_fee||0);
+    $('editBankFee').value=Number(transaction.bank_fee||0);
+    $('editStatus').value=transaction.status==='BELUM LUNAS'?'BELUM LUNAS':'LUNAS';
+    $('editNote').value=transaction.note||'';
+    $('editBackdrop').classList.add('show');
+    document.querySelectorAll('.tx-actions-menu.show').forEach(menu=>menu.classList.remove('show'));
+    return;
+  }
+
+  if(deleteButton){
+    const id=deleteButton.dataset.deleteId;
+    const transaction=allRows.find(row=>String(row.id)===String(id));
+    if(!transaction)return;
+    document.querySelectorAll('.tx-actions-menu.show').forEach(menu=>menu.classList.remove('show'));
+    if(!confirm(`Hapus transaksi "${transaction.transaction_type_name||'Transaksi'}"? Data yang dihapus tidak dapat dikembalikan.`))return;
+    try{
+      const {error}=await db.from('dr_transactions').delete().eq('id',id);
+      if(error)throw error;
+      await load();
+    }catch(error){
+      fail('Gagal menghapus transaksi: '+error.message);
+    }
+  }
+});
+
+document.addEventListener('click',event=>{
+  if(!event.target.closest('.tx-actions')){
+    document.querySelectorAll('.tx-actions-menu.show').forEach(menu=>menu.classList.remove('show'));
+  }
+});
+
+$('cancelEdit').addEventListener('click',closeEditModal);
+$('editBackdrop').addEventListener('click',event=>{
+  if(event.target===$('editBackdrop'))closeEditModal();
+});
+
+$('editForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!editingTransactionId)return;
+  const saveButton=$('saveEdit');
+  saveButton.disabled=true;
+  saveButton.textContent='Menyimpan...';
+  try{
+    const updates={
+      transaction_type_name:$('editType').value.trim(),
+      account_destination:$('editAccount').value.trim()||null,
+      nominal:Number($('editNominal').value||0),
+      admin_fee:Number($('editAdmin').value||0),
+      bank_fee:Number($('editBankFee').value||0),
+      status:$('editStatus').value,
+      note:$('editNote').value.trim()||null
+    };
+    const {error}=await db.from('dr_transactions').update(updates).eq('id',editingTransactionId);
+    if(error)throw error;
+    closeEditModal();
+    await load();
+  }catch(error){
+    fail('Gagal menyimpan perubahan transaksi: '+error.message);
+  }finally{
+    saveButton.disabled=false;
+    saveButton.textContent='Simpan';
+  }
 });
 
 /* Memuat data dari Supabase */
