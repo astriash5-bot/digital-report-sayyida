@@ -804,6 +804,44 @@ td.num,th.num{
     text-align:center;
   }
 }
+
+/* Panel Rekap Harian - tambahan */
+.detail-tools{display:flex;align-items:center;gap:9px}
+.recap-open-btn{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--navy);cursor:pointer}
+.recap-open-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.recap-backdrop{position:fixed;inset:0;z-index:100;background:rgba(18,32,50,.28);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+.recap-backdrop.show{opacity:1;visibility:visible}
+.recap-drawer{position:absolute;top:0;right:0;width:min(410px,92vw);height:100%;overflow-y:auto;padding:20px;background:#f5f7fa;box-shadow:-12px 0 35px rgba(23,54,93,.16);transform:translateX(100%);transition:transform .24s ease}
+.recap-backdrop.show .recap-drawer{transform:translateX(0)}
+.recap-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.recap-drawer-head h2{margin:0;color:var(--navy);font-size:18px}
+.recap-drawer-head p{margin:4px 0 0;color:var(--muted);font-size:11px}
+.recap-close-btn{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:10px;background:#e8eef5;color:var(--navy);font-size:23px;line-height:1;cursor:pointer}
+.recap-card{position:relative;margin-bottom:12px;padding:17px 18px;background:#fff;border:1px solid #edf1f5;border-radius:17px;box-shadow:0 4px 14px rgba(23,54,93,.035)}
+.recap-card h3{margin:0 0 12px;color:#243449;font-size:12px;font-weight:800;letter-spacing:.1px}
+.recap-caption{margin:-7px 0 13px;color:var(--muted);font-size:11px}
+.recap-asset-box{position:relative;padding:13px 14px;border:1px solid #b9ddca;border-radius:14px}
+.recap-asset-box span:first-child{display:block;color:#526273;font-size:10px}
+.recap-asset-box strong{display:block;margin:2px 0;color:#16834a;font-size:20px;font-weight:850}
+.recap-asset-box small{display:block;color:var(--muted);font-size:10px}
+.recap-arrow{position:absolute;right:13px;top:25px;color:#16834a;font-size:25px}
+.recap-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;color:#526273;font-size:11px}
+.recap-line strong{color:#243449;font-size:12px;font-weight:750;text-align:right}
+.recap-separator{margin:18px 0 13px;border-top:1px dashed #dce5ee}
+.recap-transaction-count{margin-bottom:1px}
+.recap-balance-total{padding-top:10px;border-top:1px solid #edf1f5}
+.recap-balance-total strong,.recap-balance-total span{color:#16834a;font-size:13px;font-weight:850}
+.recap-cash-card{padding:19px}
+.recap-cash-card h3{margin-bottom:14px;color:#16834a;font-size:14px}
+.recap-cash-card>strong{display:block;color:#16834a;font-size:19px;text-align:right}
+.recap-empty{margin:7px 0;color:var(--muted);font-size:11px}
+@media(max-width:699px){
+  .detail-tools{width:100%;gap:7px}
+  .detail-tools .search-input{width:auto;flex:1;min-width:0}
+  .recap-open-btn{width:36px;height:36px;flex-basis:36px}
+  .recap-drawer{width:min(390px,94vw);padding:17px}
+}
+
 </style>
 </head>
 
@@ -843,13 +881,18 @@ td.num,th.num{
       Memuat tanggal...
     </div>
 
-    <input
-      type="search"
-      class="search-input"
-      id="searchInput"
-      placeholder="Cari transaksi..."
-      aria-label="Cari semua data transaksi"
-    >
+    <div class="detail-tools">
+      <input
+        type="search"
+        class="search-input"
+        id="searchInput"
+        placeholder="Cari transaksi..."
+        aria-label="Cari semua data transaksi"
+      >
+      <button class="recap-open-btn" id="recapOpenBtn" type="button" aria-label="Buka rekap harian" title="Rekap harian">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15v-4M12 15V7M16 15V9M20 15V4"/></svg>
+      </button>
+    </div>
 
   </div>
 
@@ -907,6 +950,35 @@ td.num,th.num{
 </section>
 
 </main>
+
+<!-- Panel Rekap Harian -->
+<div class="recap-backdrop" id="recapBackdrop" aria-hidden="true">
+  <aside class="recap-drawer" role="dialog" aria-modal="true" aria-labelledby="recapTitle">
+    <div class="recap-drawer-head">
+      <div><h2 id="recapTitle">Rekap Harian</h2><p id="recapDateLabel"></p></div>
+      <button class="recap-close-btn" id="recapCloseBtn" type="button" aria-label="Tutup rekap">×</button>
+    </div>
+    <section class="recap-card recap-asset-card">
+      <h3>REKAP HARIAN</h3>
+      <p class="recap-caption">Ringkasan otomatis berdasarkan input di samping</p>
+      <div class="recap-asset-box"><span>TOTAL ASET</span><strong id="recapTotalAsset">Rp 0</strong><small>Cash Akhir + Total Saldo Akhir</small><span class="recap-arrow" aria-hidden="true">↗</span></div>
+    </section>
+    <section class="recap-card">
+      <h3>RINCIAN PENDAPATAN</h3>
+      <div class="recap-line"><span>TOTAL ADMIN</span><strong id="recapTotalAdmin">Rp 0</strong></div>
+      <div class="recap-line"><span>ADMIN BANK</span><strong id="recapBankFee">Rp 0</strong></div>
+      <div class="recap-line"><span>FEE</span><strong id="recapFee">Rp 0</strong></div>
+      <div class="recap-separator"></div>
+      <div class="recap-line recap-transaction-count"><span>TOTAL TRANSAKSI NASABAH</span><strong id="recapTransactionCount">0 Transaksi</strong></div>
+    </section>
+    <section class="recap-card">
+      <h3>RINCIAN SALDO</h3>
+      <div id="recapBalanceSources"></div>
+      <div class="recap-line recap-balance-total"><span>TOTAL SALDO AKHIR</span><strong id="recapTotalBalance">Rp 0</strong></div>
+    </section>
+    <section class="recap-card recap-cash-card"><h3>TOTAL CASH AKHIR</h3><strong id="recapTotalCash">Rp 0</strong></section>
+  </aside>
+</div>
 
 <div class="edit-backdrop" id="editBackdrop">
   <form class="edit-modal" id="editForm">
@@ -1493,6 +1565,7 @@ async function loadDailyBalances(){
   balanceSources=sourceResult.data||[];
   dailyBalanceRows=balanceResult.data||[];
   updateBalanceCards();
+  if($('recapBackdrop')) updateDailyRecap();
 }
 function openBalanceModal(mode){
   activeBalanceMode=mode;
@@ -1572,6 +1645,45 @@ $('balanceModalFields').addEventListener('keydown',event=>{
   }
 });
 
+/* Rekap Harian: membaca data yang sudah dimuat */
+function updateDailyRecap(){
+  const cash=balanceAmount('CASH');
+  const totalBalance=balanceSources.reduce((sum,source)=>sum+balanceAmount(balanceKeyForSource(source.id)),0);
+  const totalAdmin=allRows.reduce((sum,row)=>sum+Number(row.admin_fee||0),0);
+  const totalBankFee=allRows.reduce((sum,row)=>sum+Number(row.bank_fee||0),0);
+  $('recapDateLabel').textContent=dateLabel(date);
+  $('recapTotalAsset').textContent='Rp '+money(cash+totalBalance);
+  $('recapTotalAdmin').textContent='Rp '+money(totalAdmin);
+  $('recapBankFee').textContent='Rp '+money(totalBankFee);
+  $('recapTransactionCount').textContent=allRows.length+' Transaksi';
+  $('recapTotalBalance').textContent='Rp '+money(totalBalance);
+  $('recapTotalCash').textContent='Rp '+money(cash);
+  $('recapBalanceSources').innerHTML=balanceSources.length
+    ? balanceSources.map(source=>`<div class="recap-line"><span>${esc(sourceLabel(source))}</span><strong>Rp ${money(balanceAmount(balanceKeyForSource(source.id)))}</strong></div>`).join('')
+    : '<p class="recap-empty">Belum ada sumber saldo.</p>';
+  // Sumber nilai FEE belum tersedia pada file ini; tidak membuat perhitungan baru.
+  $('recapFee').textContent='Rp 0';
+}
+async function openDailyRecap(){
+  try{
+    // Ambil data saldo saat panel dibuka, termasuk pada tampilan mobile.
+    await loadDailyBalances();
+    updateDailyRecap();
+    $('recapBackdrop').classList.add('show');
+    $('recapBackdrop').setAttribute('aria-hidden','false');
+  }catch(error){
+    fail('Gagal memuat data rekap: '+error.message);
+  }
+}
+function closeDailyRecap(){
+  $('recapBackdrop').classList.remove('show');
+  $('recapBackdrop').setAttribute('aria-hidden','true');
+}
+$('recapOpenBtn').addEventListener('click',openDailyRecap);
+$('recapCloseBtn').addEventListener('click',closeDailyRecap);
+$('recapBackdrop').addEventListener('click',event=>{if(event.target===$('recapBackdrop'))closeDailyRecap();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeDailyRecap();});
+
 /* Memuat data dari Supabase */
 async function load(){
 
@@ -1623,6 +1735,7 @@ $('mobileDateTitle').textContent=
   if(error)throw error;
 
   render(data||[]);
+  updateDailyRecap();
 }
 
 load().catch(e=>{
