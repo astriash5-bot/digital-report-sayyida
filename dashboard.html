@@ -419,14 +419,15 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidd
   };
 
   if (framePages[activeView]) {
-    const [frameId, pageUrl] = framePages[activeView];
-    const frame = $(frameId);
+  const [frameId, pageUrl] = framePages[activeView];
+  const frame = $(frameId);
 
-    if (!frame.dataset.loaded) {
-      frame.src = pageUrl;
-      frame.dataset.loaded = "true";
-    }
+  // Report selalu kembali ke halaman utama saat ikon Report diklik.
+  if (!frame.dataset.loaded || activeView === "report") {
+    frame.src = pageUrl;
+    frame.dataset.loaded = "true";
   }
+}
 
   document.querySelectorAll("#bottomNav a").forEach(item => {
     const href = item.getAttribute("href");
