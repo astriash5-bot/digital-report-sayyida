@@ -479,16 +479,16 @@ button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}.hidd
     }
   });
 
-  window.addEventListener("message", event => {
-    if (event.origin !== location.origin) return;
+ window.addEventListener("message", event => {
+  if (event.origin !== location.origin) return;
 
-    if (
-      event.data?.type === "sayyida-navigate" &&
-      event.data.view === "home"
-    ) {
-      setActiveView("home");
-    }
-  });
+  if (
+    event.data?.type === "sayyida-navigate" &&
+    ["home", "report"].includes(event.data.view)
+  ) {
+    setActiveView(event.data.view);
+  }
+});
 
   window.addEventListener("popstate", () => {
     const view = new URLSearchParams(location.search).get("view");
