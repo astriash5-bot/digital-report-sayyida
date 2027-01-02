@@ -281,15 +281,77 @@ td.num,th.num{
 }
 
 /* Menu tindakan transaksi pada card mobile */
-.tx-grid{position:relative}
-.tx-actions{position:relative;display:flex;justify-content:flex-end;align-items:center}
-.tx-more-btn{width:30px;height:30px;border:0;border-radius:9px;background:transparent;color:var(--navy);font-size:23px;line-height:1;display:grid;place-items:center;padding:0}
-.tx-more-btn:active{background:#edf2f7}
-.tx-actions-menu{position:absolute;right:0;top:34px;z-index:10;min-width:118px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 8px 24px rgba(23,54,93,.16);display:none}
-.tx-actions-menu.show{display:block}
-.tx-actions-menu button{display:block;width:100%;padding:9px 10px;border:0;border-radius:7px;background:#fff;text-align:left;font-size:12px;color:var(--ink)}
-.tx-actions-menu button:hover{background:#f3f6fa}
-.tx-actions-menu button.delete-action{color:#b42318}
+/* Menu tindakan transaksi pada card mobile */
+.tx-grid{
+  position:relative;
+}
+
+.tx-actions{
+  position:absolute;
+  top:10px;
+  right:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  width:24px;
+  height:24px;
+}
+
+.tx-more-btn{
+  width:24px;
+  height:24px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  color:var(--navy);
+  font-size:17px;
+  line-height:1;
+  display:grid;
+  place-items:center;
+  padding:0;
+}
+
+.tx-more-btn:active{
+  background:#edf2f7;
+}
+
+.tx-actions-menu{
+  position:absolute;
+  right:0;
+  top:29px;
+  z-index:10;
+  min-width:118px;
+  padding:5px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:11px;
+  box-shadow:0 8px 24px rgba(23,54,93,.16);
+  display:none;
+}
+
+.tx-actions-menu.show{
+  display:block;
+}
+
+.tx-actions-menu button{
+  display:block;
+  width:100%;
+  padding:9px 10px;
+  border:0;
+  border-radius:7px;
+  background:#fff;
+  text-align:left;
+  font-size:12px;
+  color:var(--ink);
+}
+
+.tx-actions-menu button:hover{
+  background:#f3f6fa;
+}
+
+.tx-actions-menu button.delete-action{
+  color:#b42318;
+}
 .edit-backdrop{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(18,32,50,.45)}
 .edit-backdrop.show{display:flex}
 .edit-modal{width:min(440px,100%);max-height:90vh;overflow:auto;padding:20px;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.2)}
