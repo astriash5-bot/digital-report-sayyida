@@ -1034,7 +1034,13 @@ body.embedded-in-shell .page{padding-bottom:28px}
 .range-copy-options button:hover{
   background:#dce9f5;
 }
-
+/* Hilangkan tombol Back hanya di tampilan mobile */
+@media (max-width: 620px) {
+  .topbar .mobile-back,
+  .panel-head .mobile-back {
+    display: none !important;
+  }
+}
 </style>
 </head>
 <body>
