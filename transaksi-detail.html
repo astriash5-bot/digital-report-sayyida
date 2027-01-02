@@ -1250,6 +1250,18 @@ $('balanceModalSave').addEventListener('click',async()=>{
   }
 });
 
+  // Tekan Enter untuk menjalankan fungsi Simpan saldo
+$('balanceModalFields').addEventListener('keydown',event=>{
+  if(event.key==='Enter' && event.target.matches('input')){
+    event.preventDefault();
+
+    const saveButton=$('balanceModalSave');
+    if(!saveButton.disabled){
+      saveButton.click();
+    }
+  }
+});
+
 /* Memuat data dari Supabase */
 async function load(){
 
