@@ -721,8 +721,7 @@ const months=[
   'Juli','Agustus','September','Oktober','November','Desember'
 ];
 
-const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
-
+const money=n=>Number(n||0).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
   '&':'&amp;',
   '<':'&lt;',
