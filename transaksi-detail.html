@@ -420,7 +420,51 @@ td.num,th.num{
 .edit-cancel{background:#edf2f7;color:#40536a}
 .edit-save{background:var(--navy);color:#fff}
 .edit-save:disabled{opacity:.6;cursor:wait}
+.edit-field textarea{
+  width:100%;
+  min-height:76px;
+  padding:10px 11px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#fff;
+  color:var(--ink);
+  font:inherit;
+  font-size:13px;
+  resize:vertical;
+}
 
+.edit-auto-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:12px 0 0;
+}
+
+.edit-auto-box{
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#f8fafc;
+}
+
+.edit-auto-box span{
+  display:block;
+  margin-bottom:5px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.edit-auto-box strong{
+  color:var(--navy);
+  font-size:14px;
+}
+
+.edit-auto-note{
+  margin:8px 0 14px;
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.5;
+}
 .empty{
   padding:38px 15px;
   text-align:center;
@@ -861,20 +905,58 @@ td.num,th.num{
 <div class="edit-backdrop" id="editBackdrop">
   <form class="edit-modal" id="editForm">
     <h2>Edit Transaksi</h2>
-    <label class="edit-field"><span>Jenis Transaksi</span><input id="editType" type="text" required></label>
-    <label class="edit-field"><span>No. Rek / Tujuan</span><input id="editAccount" type="text"></label>
-    <label class="edit-field"><span>Nominal</span><input id="editNominal" type="number" min="0" step="1" required></label>
-    <label class="edit-field"><span>Admin</span><input id="editAdmin" type="number" min="0" step="1"></label>
-    <label class="edit-field"><span>Potongan Bank</span><input id="editBankFee" type="number" min="0" step="1"></label>
-    <label class="edit-field"><span>Keterangan</span><select id="editStatus"><option value="LUNAS">LUNAS</option><option value="BELUM LUNAS">BELUM LUNAS</option></select></label>
-    <label class="edit-field"><span>Note</span><input id="editNote" type="text"></label>
+
+    <label class="edit-field">
+      <span>Jenis Transaksi</span>
+      <select id="editType" required>
+        <option value="">Memuat jenis transaksi...</option>
+      </select>
+    </label>
+
+    <label class="edit-field">
+      <span>Nomor Rekening / Tujuan</span>
+      <input id="editAccount" type="text" autocomplete="off">
+    </label>
+
+    <label class="edit-field">
+      <span>Nominal</span>
+      <input id="editNominal" type="text" inputmode="numeric" required>
+    </label>
+
+    <div class="edit-auto-grid">
+      <div class="edit-auto-box">
+        <span>Admin</span>
+        <strong id="editAdmin">Rp 0</strong>
+      </div>
+      <div class="edit-auto-box">
+        <span>Potongan Bank</span>
+        <strong id="editBankFee">Rp 0</strong>
+      </div>
+    </div>
+
+    <p class="edit-auto-note">
+      Admin dan Potongan Bank mengikuti pengaturan pada Database.
+    </p>
+
+    <label class="edit-field">
+      <span>Keterangan</span>
+      <select id="editStatus">
+        <option value="LUNAS">LUNAS</option>
+        <option value="BELUM LUNAS">BELUM LUNAS</option>
+      </select>
+    </label>
+
+    <label class="edit-field">
+      <span>Catatan</span>
+      <textarea id="editNote"></textarea>
+    </label>
+
     <div class="edit-actions">
       <button class="edit-cancel" id="cancelEdit" type="button">Batal</button>
-      <button class="edit-save" id="saveEdit" type="submit">Simpan</button>
+      <button class="edit-save" id="saveEdit" type="submit">Simpan Perubahan</button>
     </div>
   </form>
 </div>
-
 <!-- Popup pengisian saldo khusus PC -->
 <div class="balance-modal-backdrop" id="balanceModalBackdrop" aria-hidden="true">
   <section class="balance-modal" role="dialog" aria-modal="true" aria-labelledby="balanceModalTitle">
@@ -1092,28 +1174,106 @@ $('searchInput').addEventListener('input',()=>{
 });
 
 /* Menu edit dan hapus transaksi */
-let editingTransactionId=null;
+let editingTransactionId = null;
+
+let editMaster = {
+  types: [],
+  ranges: [],
+  fees: []
+};
+
+async function loadEditMaster(){
+  const [typeResult, rangeResult, feeResult] = await Promise.all([
+    db.from('dr_transaction_types')
+      .select('*')
+      .order('name', {ascending:true}),
+
+    db.from('dr_admin_ranges')
+      .select('*')
+      .order('nominal_min', {ascending:true}),
+
+    db.from('dr_bank_fees')
+      .select('*')
+      .order('bank_fee', {ascending:true})
+  ]);
+
+  if(typeResult.error) throw typeResult.error;
+  if(rangeResult.error) throw rangeResult.error;
+  if(feeResult.error) throw feeResult.error;
+
+  editMaster.types = typeResult.data || [];
+  editMaster.ranges = rangeResult.data || [];
+  editMaster.fees = feeResult.data || [];
+
+  const select = $('editType');
+
+  select.innerHTML = '<option value="">Pilih jenis transaksi</option>';
+
+  editMaster.types.forEach(type => {
+    const option = document.createElement('option');
+    option.value = type.id;
+    option.textContent = type.name;
+    select.appendChild(option);
+  });
+}
+
+function parseEditNominal(value){
+  return Number(String(value).replace(/\D/g,'')) || 0;
+}
+
+function updateEditCosts(){
+  const typeId = $('editType').value;
+  const nominal = parseEditNominal($('editNominal').value);
+
+  const range = editMaster.ranges.find(item =>
+    item.transaction_type_id === typeId &&
+    nominal >= Number(item.nominal_min) &&
+    nominal <= Number(item.nominal_max)
+  );
+
+  const fee = editMaster.fees.find(item =>
+    item.transaction_type_id === typeId
+  );
+
+  $('editAdmin').textContent =
+    'Rp ' + Number(range?.admin_fee || 0).toLocaleString('id-ID');
+
+  $('editBankFee').textContent =
+    'Rp ' + Number(fee?.bank_fee || 0).toLocaleString('id-ID');
+}
 
 function closeEditModal(){
   $('editBackdrop').classList.remove('show');
-  editingTransactionId=null;
+  editingTransactionId = null;
 }
 
-const handleTransactionActions=async event=>{
+$('editType').addEventListener('change', updateEditCosts);
 
-  const menuButton=event.target.closest('[data-menu-id]');
-  const editButton=event.target.closest('[data-edit-id]');
-  const deleteButton=event.target.closest('[data-delete-id]');
+$('editNominal').addEventListener('input', event => {
+  const nominal = parseEditNominal(event.target.value);
+
+  event.target.value = nominal
+    ? nominal.toLocaleString('id-ID')
+    : '';
+
+  updateEditCosts();
+});
+
+const handleTransactionActions = async event => {
+
+  const menuButton = event.target.closest('[data-menu-id]');
+  const editButton = event.target.closest('[data-edit-id]');
+  const deleteButton = event.target.closest('[data-delete-id]');
 
   if(menuButton){
-    const menuId=menuButton.dataset.menuId;
+    const menuId = menuButton.dataset.menuId;
 
-    const target=
+    const target =
       $(`txMenu-${menuId}`) ||
       $(`desktopMenu-${menuId}`);
 
-    document.querySelectorAll('.tx-actions-menu.show').forEach(menu=>{
-      if(menu!==target)menu.classList.remove('show');
+    document.querySelectorAll('.tx-actions-menu.show').forEach(menu => {
+      if(menu !== target) menu.classList.remove('show');
     });
 
     target?.classList.toggle('show');
@@ -1121,23 +1281,54 @@ const handleTransactionActions=async event=>{
   }
 
   if(editButton){
-    const id=editButton.dataset.editId;
-    const transaction=allRows.find(row=>String(row.id)===String(id));
+    const id = editButton.dataset.editId;
 
-    if(!transaction)return;
+    const transaction = allRows.find(row =>
+      String(row.id) === String(id)
+    );
 
-    editingTransactionId=id;
-    $('editType').value=transaction.transaction_type_name||'';
-    $('editAccount').value=transaction.account_destination||'';
-    $('editNominal').value=Number(transaction.nominal||0);
-    $('editAdmin').value=Number(transaction.admin_fee||0);
-    $('editBankFee').value=Number(transaction.bank_fee||0);
-    $('editStatus').value=transaction.status==='BELUM LUNAS'?'BELUM LUNAS':'LUNAS';
-    $('editNote').value=transaction.note||'';
+    if(!transaction) return;
 
-    $('editBackdrop').classList.add('show');
+    try{
+      if(!editMaster.types.length){
+        await loadEditMaster();
+      }
 
-    document.querySelectorAll('.tx-actions-menu.show').forEach(menu=>{
+      editingTransactionId = id;
+
+      const selectedType = editMaster.types.find(type =>
+        type.id === transaction.transaction_type_id
+      ) || editMaster.types.find(type =>
+        type.name === transaction.transaction_type_name
+      );
+
+      $('editType').value = selectedType?.id || '';
+
+      $('editAccount').value =
+        transaction.account_destination || '';
+
+      const nominal = Number(transaction.nominal || 0);
+
+      $('editNominal').value = nominal
+        ? nominal.toLocaleString('id-ID')
+        : '';
+
+      $('editStatus').value =
+        transaction.status === 'BELUM LUNAS'
+          ? 'BELUM LUNAS'
+          : 'LUNAS';
+
+      $('editNote').value = transaction.note || '';
+
+      updateEditCosts();
+
+      $('editBackdrop').classList.add('show');
+
+    }catch(error){
+      fail('Gagal membuka form Edit: ' + error.message);
+    }
+
+    document.querySelectorAll('.tx-actions-menu.show').forEach(menu => {
       menu.classList.remove('show');
     });
 
@@ -1145,69 +1336,128 @@ const handleTransactionActions=async event=>{
   }
 
   if(deleteButton){
-    const id=deleteButton.dataset.deleteId;
-    const transaction=allRows.find(row=>String(row.id)===String(id));
+    const id = deleteButton.dataset.deleteId;
 
-    if(!transaction)return;
+    const transaction = allRows.find(row =>
+      String(row.id) === String(id)
+    );
 
-    document.querySelectorAll('.tx-actions-menu.show').forEach(menu=>{
+    if(!transaction) return;
+
+    document.querySelectorAll('.tx-actions-menu.show').forEach(menu => {
       menu.classList.remove('show');
     });
 
-    if(!confirm(`Hapus transaksi "${transaction.transaction_type_name||'Transaksi'}"? Data yang dihapus tidak dapat dikembalikan.`))return;
+    if(!confirm(
+      `Hapus transaksi "${transaction.transaction_type_name || 'Transaksi'}"? Data yang dihapus tidak dapat dikembalikan.`
+    )) return;
 
     try{
-      const {error}=await db.from('dr_transactions').delete().eq('id',id);
+      const {error} = await db
+        .from('dr_transactions')
+        .delete()
+        .eq('id', id);
 
-      if(error)throw error;
+      if(error) throw error;
 
       await load();
 
     }catch(error){
-      fail('Gagal menghapus transaksi: '+error.message);
+      fail('Gagal menghapus transaksi: ' + error.message);
     }
   }
 };
 
-$('mobileList').addEventListener('click',handleTransactionActions);
-$('desktopTable').addEventListener('click',handleTransactionActions);
-  
-document.addEventListener('click',event=>{
+$('mobileList').addEventListener('click', handleTransactionActions);
+$('desktopTable').addEventListener('click', handleTransactionActions);
+
+document.addEventListener('click', event => {
   if(!event.target.closest('.tx-actions, .desktop-actions')){
-    document.querySelectorAll('.tx-actions-menu.show').forEach(menu=>menu.classList.remove('show'));
+    document.querySelectorAll('.tx-actions-menu.show').forEach(menu => {
+      menu.classList.remove('show');
+    });
   }
 });
 
-$('cancelEdit').addEventListener('click',closeEditModal);
-$('editBackdrop').addEventListener('click',event=>{
-  if(event.target===$('editBackdrop'))closeEditModal();
+$('cancelEdit').addEventListener('click', closeEditModal);
+
+$('editBackdrop').addEventListener('click', event => {
+  if(event.target === $('editBackdrop')){
+    closeEditModal();
+  }
 });
 
-$('editForm').addEventListener('submit',async event=>{
+$('editForm').addEventListener('submit', async event => {
   event.preventDefault();
-  if(!editingTransactionId)return;
-  const saveButton=$('saveEdit');
-  saveButton.disabled=true;
-  saveButton.textContent='Menyimpan...';
+
+  if(!editingTransactionId) return;
+
+  const saveButton = $('saveEdit');
+
+  const typeId = $('editType').value;
+  const nominal = parseEditNominal($('editNominal').value);
+
+  if(!typeId){
+    alert('Pilih jenis transaksi terlebih dahulu.');
+    return;
+  }
+
+  if(nominal <= 0){
+    alert('Nominal transaksi harus lebih dari 0.');
+    return;
+  }
+
+  const selectedType = editMaster.types.find(type =>
+    type.id === typeId
+  );
+
+  if(!selectedType){
+    alert('Jenis transaksi tidak ditemukan.');
+    return;
+  }
+
+  const selectedRange = editMaster.ranges.find(item =>
+    item.transaction_type_id === typeId &&
+    nominal >= Number(item.nominal_min) &&
+    nominal <= Number(item.nominal_max)
+  );
+
+  const selectedFee = editMaster.fees.find(item =>
+    item.transaction_type_id === typeId
+  );
+
+  const updates = {
+    transaction_type_id: selectedType.id,
+    transaction_type_name: selectedType.name,
+    account_destination: $('editAccount').value.trim() || null,
+    nominal: nominal,
+    admin_fee: Number(selectedRange?.admin_fee || 0),
+    bank_fee: Number(selectedFee?.bank_fee || 0),
+    status: $('editStatus').value,
+    note: $('editNote').value.trim() || null
+  };
+
+  saveButton.disabled = true;
+  saveButton.textContent = 'Menyimpan...';
+
   try{
-    const updates={
-      transaction_type_name:$('editType').value.trim(),
-      account_destination:$('editAccount').value.trim()||null,
-      nominal:Number($('editNominal').value||0),
-      admin_fee:Number($('editAdmin').value||0),
-      bank_fee:Number($('editBankFee').value||0),
-      status:$('editStatus').value,
-      note:$('editNote').value.trim()||null
-    };
-    const {error}=await db.from('dr_transactions').update(updates).eq('id',editingTransactionId);
-    if(error)throw error;
+    const {error} = await db
+      .from('dr_transactions')
+      .update(updates)
+      .eq('id', editingTransactionId);
+
+    if(error) throw error;
+
     closeEditModal();
+
     await load();
+
   }catch(error){
-    fail('Gagal menyimpan perubahan transaksi: '+error.message);
+    fail('Gagal menyimpan perubahan transaksi: ' + error.message);
+
   }finally{
-    saveButton.disabled=false;
-    saveButton.textContent='Simpan';
+    saveButton.disabled = false;
+    saveButton.textContent = 'Simpan Perubahan';
   }
 });
 
@@ -1325,14 +1575,28 @@ async function load(){
     );
   }
 
-  const {data:session,error:sessionError}=await db.auth.getSession();
+ const {data:session,error:sessionError}=await db.auth.getSession();
 
-  if(sessionError)throw sessionError;
+if(sessionError)throw sessionError;
 
-  if(!session.session?.user){
-    location.replace('index.html');
-    return;
-  }
+let activeSession = session.session;
+
+// Tunggu sebentar jika sesi belum terbaca saat halaman refresh
+if(!activeSession?.user){
+  await new Promise(resolve => setTimeout(resolve, 500));
+  const {data:retryData,error:retryError}=await db.auth.getSession();
+
+  if(retryError)throw retryError;
+
+  activeSession = retryData.session;
+}
+
+if(!activeSession?.user){
+  fail('Sesi login belum terbaca. Silakan login kembali.');
+  return;
+}
+
+currentUserId = activeSession.user.id;
 
   currentUserId=session.session.user.id;
   if(window.matchMedia('(min-width:700px)').matches){
@@ -1347,7 +1611,7 @@ $('mobileDateTitle').textContent=
   `${day}/${monthNumber}/${year}`;
   const {data,error}=await db
     .from('dr_transactions')
-    .select('id,transaction_date,transaction_type_name,account_destination,nominal,admin_fee,bank_fee,status,note,created_at')
+    .select('id,transaction_date,transaction_type_id,transaction_type_name,account_destination,nominal,admin_fee,bank_fee,status,note,created_at')
     .eq('transaction_date',date)
     .order('created_at',{ascending:true});
 
