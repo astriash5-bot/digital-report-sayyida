@@ -675,14 +675,36 @@ td.num,th.num{
     margin-top:-23px
   }
 }
-  /* Perataan dan lebar kolom transaksi khusus PC */
+  /* Perataan kolom tabel transaksi khusus PC */
 @media (min-width:700px) {
 
-  /* Empat kolom dibuat sama lebar */
   .table-wrap table {
     table-layout: fixed;
   }
 
+  /* NO. */
+  .table-wrap th:nth-child(1),
+  .table-wrap td:nth-child(1) {
+    width: 4%;
+    text-align: left;
+  }
+
+  /* JENIS TRANSAKSI */
+  .table-wrap th:nth-child(2),
+  .table-wrap td:nth-child(2) {
+    width: 15%;
+    text-align: left;
+    padding-left: 8px;
+  }
+
+  /* NO. REK / TUJUAN */
+  .table-wrap th:nth-child(3),
+  .table-wrap td:nth-child(3) {
+    width: 16%;
+    text-align: left;
+  }
+
+  /* NOMINAL, ADMIN, POT. BANK, KET. */
   .table-wrap th:nth-child(4),
   .table-wrap td:nth-child(4),
   .table-wrap th:nth-child(5),
@@ -692,27 +714,22 @@ td.num,th.num{
   .table-wrap th:nth-child(7),
   .table-wrap td:nth-child(7) {
     width: 11%;
-  }
-
-  /* Semua judul kolom rata tengah */
-  .table-wrap th:nth-child(4),
-  .table-wrap th:nth-child(5),
-  .table-wrap th:nth-child(6),
-  .table-wrap th:nth-child(7) {
-    text-align: center;
-  }
-
-  /* Angka rata kanan */
-  .table-wrap td:nth-child(4),
-  .table-wrap td:nth-child(5),
-  .table-wrap td:nth-child(6) {
     text-align: right;
     white-space: nowrap;
   }
 
-  /* Keterangan berupa teks rata kiri */
-  .table-wrap td:nth-child(7) {
-    text-align: left;
+  /* NOTE */
+  .table-wrap th:nth-child(8),
+  .table-wrap td:nth-child(8) {
+    width: 10%;
+    text-align: center;
+  }
+
+  /* TITIK TIGA */
+  .table-wrap th:nth-child(9),
+  .table-wrap td:nth-child(9) {
+    width: 3%;
+    text-align: center;
   }
 }
 </style>
