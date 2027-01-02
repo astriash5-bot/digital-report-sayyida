@@ -518,9 +518,26 @@ td.num,th.num{
 .balance-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 20px}
 .balance-card{min-width:0;border:1px solid #dce5ee;border-radius:15px;background:#eaf1f8;padding:15px 17px;text-align:left;color:var(--navy);display:flex;align-items:center;gap:13px;cursor:pointer;transition:box-shadow .15s ease,transform .15s ease}
 .balance-card:hover{box-shadow:0 7px 20px rgba(23,54,93,.10);transform:translateY(-1px)}
-.balance-card.total{background:var(--navy);color:#fff;border-color:var(--navy);cursor:default}
+.balance-card.total{
+  background:#e4edf6;
+  color:var(--navy);
+  border-color:#d6e2ee;
+  cursor:default;
+}
 .balance-card-icon{width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:22px}
-.balance-card.total .balance-card-icon{background:rgba(255,255,255,.14)}
+.balance-card-icon svg{
+  width:25px;
+  height:25px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.balance-card.total .balance-card-icon{
+  background:rgba(23,54,93,.08);
+}
 .balance-card-copy{min-width:0;display:block}
 .balance-card-label{display:block;font-size:11px;font-weight:800;letter-spacing:.45px;margin-bottom:5px}
 .balance-card-value{display:block;font-size:clamp(17px,1.5vw,23px);font-weight:800;letter-spacing:-.35px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -790,7 +807,13 @@ td.num,th.num{
   <section class="balance-summary" aria-label="Ringkasan saldo pagi">
     <div class="balance-cards">
       <button class="balance-card" id="cashBalanceCard" type="button">
-        <span class="balance-card-icon" aria-hidden="true">▣</span>
+  <span class="balance-card-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24">
+      <rect x="2.5" y="5" width="19" height="14" rx="2"/>
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M6 9h.01M18 15h.01"/>
+    </svg>
+  </span>
         <span class="balance-card-copy">
           <span class="balance-card-label">CASH</span>
           <span class="balance-card-value" id="cashBalanceValue">0</span>
@@ -798,7 +821,11 @@ td.num,th.num{
         </span>
       </button>
       <button class="balance-card" id="bankBalanceCard" type="button">
-        <span class="balance-card-icon" aria-hidden="true">◉</span>
+  <span class="balance-card-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24">
+      <path d="M3 10h18M5 10V20M9 10V20M15 10V20M19 10V20M2 20h20M12 3 2 8h20L12 3Z"/>
+    </svg>
+  </span>
         <span class="balance-card-copy">
           <span class="balance-card-label">SALDO</span>
           <span class="balance-card-value" id="bankBalanceValue">0</span>
@@ -806,7 +833,12 @@ td.num,th.num{
         </span>
       </button>
       <div class="balance-card total" aria-label="Total cash dan saldo">
-        <span class="balance-card-icon" aria-hidden="true">∑</span>
+<span class="balance-card-icon" aria-hidden="true">
+  <svg viewBox="0 0 24 24">
+    <rect x="4" y="3" width="16" height="18" rx="2"/>
+    <path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>
+  </svg>
+</span>
         <span class="balance-card-copy">
           <span class="balance-card-label">TOTAL</span>
           <span class="balance-card-value" id="grandBalanceValue">0</span>
