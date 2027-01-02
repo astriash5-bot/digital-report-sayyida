@@ -675,6 +675,46 @@ td.num,th.num{
     margin-top:-23px
   }
 }
+  /* Perataan dan lebar kolom transaksi khusus PC */
+@media (min-width:700px) {
+
+  /* Empat kolom dibuat sama lebar */
+  .table-wrap table {
+    table-layout: fixed;
+  }
+
+  .table-wrap th:nth-child(4),
+  .table-wrap td:nth-child(4),
+  .table-wrap th:nth-child(5),
+  .table-wrap td:nth-child(5),
+  .table-wrap th:nth-child(6),
+  .table-wrap td:nth-child(6),
+  .table-wrap th:nth-child(7),
+  .table-wrap td:nth-child(7) {
+    width: 11%;
+  }
+
+  /* Semua judul kolom rata tengah */
+  .table-wrap th:nth-child(4),
+  .table-wrap th:nth-child(5),
+  .table-wrap th:nth-child(6),
+  .table-wrap th:nth-child(7) {
+    text-align: center;
+  }
+
+  /* Angka rata kanan */
+  .table-wrap td:nth-child(4),
+  .table-wrap td:nth-child(5),
+  .table-wrap td:nth-child(6) {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* Keterangan berupa teks rata kiri */
+  .table-wrap td:nth-child(7) {
+    text-align: left;
+  }
+}
 </style>
 </head>
 
