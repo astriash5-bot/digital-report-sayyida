@@ -377,6 +377,37 @@ td.num,th.num{
 .tx-actions-menu button.delete-action{
   color:#b42318;
 }
+  /* Menu titik tiga khusus tabel PC */
+@media (min-width:700px){
+
+  .action-heading,
+  .action-cell{
+    width:42px;
+    min-width:42px;
+    max-width:42px;
+    padding-left:4px;
+    padding-right:4px;
+    text-align:center;
+  }
+
+  .desktop-actions{
+    position:relative;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+  }
+
+  .desktop-actions .tx-more-btn{
+    width:24px;
+    height:24px;
+    font-size:17px;
+  }
+
+  .desktop-actions .tx-actions-menu{
+    top:28px;
+    right:0;
+  }
+}
 .edit-backdrop{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(18,32,50,.45)}
 .edit-backdrop.show{display:flex}
 .edit-modal{width:min(440px,100%);max-height:90vh;overflow:auto;padding:20px;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.2)}
@@ -783,38 +814,58 @@ function render(rows){
   }
 
   /* Tampilan desktop */
-  const rowsHtml=filtered.map((t,i)=>`
-    <tr>
-      <td>${i+1}</td>
-      <td>${esc(t.transaction_type_name||'Transaksi')}</td>
-      <td>${esc(t.account_destination||'—')}</td>
-      <td class="num">${money(t.nominal)}</td>
-      <td class="num">${money(t.admin_fee)}</td>
-      <td class="num">${money(t.bank_fee)}</td>
-      <td>
-        <span class="status ${t.status==='BELUM LUNAS'?'unpaid':''}">
-          ${esc(t.status||'LUNAS')}
-        </span>
-      </td>
-      <td>${esc(t.note||'—')}</td>
-    </tr>
-  `).join('');
+ const rowsHtml=filtered.map((t,i)=>`
+  <tr>
+    <td>${i+1}</td>
+    <td>${esc(t.transaction_type_name||'Transaksi')}</td>
+    <td>${esc(t.account_destination||'—')}</td>
+    <td class="num">${money(t.nominal)}</td>
+    <td class="num">${money(t.admin_fee)}</td>
+    <td class="num">${money(t.bank_fee)}</td>
+    <td>
+      <span class="status ${t.status==='BELUM LUNAS'?'unpaid':''}">
+        ${esc(t.status||'LUNAS')}
+      </span>
+    </td>
+    <td>${esc(t.note||'—')}</td>
+    <td class="action-cell">
+      <div class="desktop-actions">
+        <button
+          class="tx-more-btn"
+          type="button"
+          data-menu-id="${esc(t.id)}"
+          aria-label="Menu transaksi"
+        >⋮</button>
+
+        <div class="tx-actions-menu" id="desktopMenu-${esc(t.id)}">
+          <button type="button" data-edit-id="${esc(t.id)}">Edit</button>
+          <button
+            type="button"
+            class="delete-action"
+            data-delete-id="${esc(t.id)}"
+          >Hapus</button>
+        </div>
+      </div>
+    </td>
+  </tr>
+`).join('');
 
   $('desktopTable').innerHTML=`
     <div class="table-wrap">
       <table>
         <thead>
-          <tr>
-            <th>No.</th>
-            <th>Jenis Transaksi</th>
-            <th>No. Rek / Tujuan</th>
-            <th class="num">Nominal</th>
-            <th class="num">Admin</th>
-            <th class="num">Pot. Bank</th>
-            <th>Ket.</th>
-            <th>Note</th>
-          </tr>
-        </thead>
+  <tr>
+    <th>No.</th>
+    <th>Jenis Transaksi</th>
+    <th>No. Rek / Tujuan</th>
+    <th class="num">Nominal</th>
+    <th class="num">Admin</th>
+    <th class="num">Pot. Bank</th>
+    <th>Ket.</th>
+    <th>Note</th>
+    <th class="action-heading"></th>
+  </tr>
+</thead>
         <tbody>${rowsHtml}</tbody>
       </table>
     </div>
@@ -871,16 +922,23 @@ function closeEditModal(){
 }
 
 $('mobileList').addEventListener('click',async event=>{
+const handleTransactionActions=async event=>{
+
   const menuButton=event.target.closest('[data-menu-id]');
   const editButton=event.target.closest('[data-edit-id]');
   const deleteButton=event.target.closest('[data-delete-id]');
 
   if(menuButton){
     const menuId=menuButton.dataset.menuId;
-    const target=$(`txMenu-${menuId}`);
+
+    const target=
+      $(`txMenu-${menuId}`) ||
+      $(`desktopMenu-${menuId}`);
+
     document.querySelectorAll('.tx-actions-menu.show').forEach(menu=>{
       if(menu!==target)menu.classList.remove('show');
     });
+
     target?.classList.toggle('show');
     return;
   }
@@ -888,7 +946,9 @@ $('mobileList').addEventListener('click',async event=>{
   if(editButton){
     const id=editButton.dataset.editId;
     const transaction=allRows.find(row=>String(row.id)===String(id));
+
     if(!transaction)return;
+
     editingTransactionId=id;
     $('editType').value=transaction.transaction_type_name||'';
     $('editAccount').value=transaction.account_destination||'';
@@ -897,29 +957,46 @@ $('mobileList').addEventListener('click',async event=>{
     $('editBankFee').value=Number(transaction.bank_fee||0);
     $('editStatus').value=transaction.status==='BELUM LUNAS'?'BELUM LUNAS':'LUNAS';
     $('editNote').value=transaction.note||'';
+
     $('editBackdrop').classList.add('show');
-    document.querySelectorAll('.tx-actions-menu.show').forEach(menu=>menu.classList.remove('show'));
+
+    document.querySelectorAll('.tx-actions-menu.show').forEach(menu=>{
+      menu.classList.remove('show');
+    });
+
     return;
   }
 
   if(deleteButton){
     const id=deleteButton.dataset.deleteId;
     const transaction=allRows.find(row=>String(row.id)===String(id));
+
     if(!transaction)return;
-    document.querySelectorAll('.tx-actions-menu.show').forEach(menu=>menu.classList.remove('show'));
+
+    document.querySelectorAll('.tx-actions-menu.show').forEach(menu=>{
+      menu.classList.remove('show');
+    });
+
     if(!confirm(`Hapus transaksi "${transaction.transaction_type_name||'Transaksi'}"? Data yang dihapus tidak dapat dikembalikan.`))return;
+
     try{
       const {error}=await db.from('dr_transactions').delete().eq('id',id);
+
       if(error)throw error;
+
       await load();
+
     }catch(error){
       fail('Gagal menghapus transaksi: '+error.message);
     }
   }
-});
+};
 
+$('mobileList').addEventListener('click',handleTransactionActions);
+$('desktopTable').addEventListener('click',handleTransactionActions);
+  
 document.addEventListener('click',event=>{
-  if(!event.target.closest('.tx-actions')){
+  if(!event.target.closest('.tx-actions, .desktop-actions')){
     document.querySelectorAll('.tx-actions-menu.show').forEach(menu=>menu.classList.remove('show'));
   }
 });
