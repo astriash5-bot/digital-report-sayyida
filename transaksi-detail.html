@@ -367,7 +367,54 @@ td.num,th.num{
   stroke-linecap:round
 }
 
+  .mobile-date{
+  display:none;
+}
+
 @media(max-width:699px){
+
+  /* Header mobile */
+.topbar{
+  gap:4px;
+}
+
+.brand-icon{
+  transform:translateX(-8px);
+  margin-right:-8px;
+}
+
+.brand h1{
+  font-size:18px;
+}
+
+.brand p{
+  font-size:10px;
+}
+
+/* Ganti tombol kembali dengan tanggal */
+.back-btn{
+  display:none;
+}
+
+.mobile-date{
+  display:block;
+  color:var(--navy);
+  font-size:13px;
+  font-weight:600;
+  white-space:nowrap;
+}
+
+/* Tanggal lama disembunyikan di panel mobile */
+.date-title{
+  display:none;
+}
+
+/* Kolom pencarian memenuhi area panel */
+.search-input{
+  width:100%;
+  height:36px;
+  font-size:11px;
+}
 
   .page{
     padding:17px 16px 110px
@@ -473,11 +520,13 @@ td.num,th.num{
     <p>Daftar transaksi pada tanggal terpilih</p>
   </div>
 
-  <a class="back-btn" id="backBtn" href="transaksi-harian.html" aria-label="Kembali">
-    <svg viewBox="0 0 24 24">
-      <path d="m15 18-6-6 6-6M9 12h11"/>
-    </svg>
-  </a>
+  <div class="mobile-date" id="mobileDateTitle"></div>
+
+<a class="back-btn" id="backBtn" href="transaksi-harian.html" aria-label="Kembali">
+  <svg viewBox="0 0 24 24">
+    <path d="m15 18-6-6 6-6M9 12h11"/>
+  </svg>
+</a>
 
 </header>
 
@@ -719,8 +768,12 @@ async function load(){
     return;
   }
 
-  $('dateTitle').textContent=dateLabel(date);
+$('dateTitle').textContent=dateLabel(date);
 
+const [year,monthNumber,day]=date.split('-').map(Number);
+
+$('mobileDateTitle').textContent=
+  `${day}/${monthNumber}/${String(year).slice(-2)}`;
   const {data,error}=await db
     .from('dr_transactions')
     .select('id,transaction_date,transaction_type_name,account_destination,nominal,admin_fee,bank_fee,status,note,created_at')
